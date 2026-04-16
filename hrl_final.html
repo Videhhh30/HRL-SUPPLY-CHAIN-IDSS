@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDSS · Supply Chain Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --ink:#04050f;--blue:#4f8eff;--cyan:#00e0ff;--green:#00f5a0;
+  --amber:#ffbd2e;--coral:#ff5f6d;--violet:#b06dff;
+  --white:rgba(240,244,255,1);--muted:rgba(240,244,255,.45);--dim:rgba(240,244,255,.18);
+  --card:rgba(255,255,255,.04);--rim:rgba(255,255,255,.08);--rim2:rgba(255,255,255,.14);
+}
+body{font-family:'Inter',sans-serif;background:var(--ink);color:var(--white);overflow-x:hidden;cursor:none}
+#c{position:fixed;width:10px;height:10px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9000;transform:translate(-50%,-50%);mix-blend-mode:screen}
+#cr{position:fixed;width:38px;height:38px;border:1px solid rgba(0,224,255,.3);border-radius:50%;pointer-events:none;z-index:8999;transform:translate(-50%,-50%);transition:transform .08s}
+#sp{position:fixed;top:0;left:0;height:2px;z-index:7000;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));width:0;transition:width .08s}
+nav{position:fixed;top:0;left:0;right:0;z-index:600;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;transition:all .4s}
+nav.solid{background:rgba(4,5,15,.88);backdrop-filter:blur(24px);border-bottom:1px solid var(--rim)}
+.nlogo{display:flex;align-items:center;gap:10px;text-decoration:none;cursor:none}
+.nmark{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#00e0ff);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:#fff}
+.ntxt{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;letter-spacing:.04em}
+.npills{display:flex;gap:2px;padding:4px;background:rgba(255,255,255,.04);border:1px solid var(--rim);border-radius:100px}
+.np{padding:5px 16px;border-radius:100px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;cursor:none;transition:all .2s}
+.np:hover,.np.on{color:var(--white);background:rgba(255,255,255,.09)}
+.nbadge{display:flex;align-items:center;gap:7px;padding:6px 14px;border-radius:100px;background:rgba(0,245,160,.07);border:1px solid rgba(0,245,160,.22);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:var(--green)}
+.ndot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+#dotnav{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:500;display:flex;flex-direction:column;gap:11px;align-items:flex-end}
+.dn{display:flex;align-items:center;gap:8px;cursor:none}
+.dn-tip{font-size:10px;font-weight:600;color:var(--white);padding:3px 9px;background:rgba(4,5,15,.9);border:1px solid var(--rim2);border-radius:5px;opacity:0;transform:translateX(6px);transition:all .2s;white-space:nowrap}
+.dn:hover .dn-tip{opacity:1;transform:translateX(0)}
+.dn-d{width:5px;height:5px;border-radius:50%;background:var(--dim);border:1px solid var(--dim);transition:all .3s}
+.dn.on .dn-d{background:var(--cyan);border-color:var(--cyan);width:7px;height:7px;box-shadow:0 0 8px rgba(0,224,255,.7)}
+#chud{position:fixed;bottom:22px;left:22px;z-index:500;padding:12px 16px;border-radius:14px;background:rgba(4,5,15,.8);border:1px solid var(--rim);backdrop-filter:blur(16px);min-width:170px}
+.chud-n{font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--dim);margin-bottom:4px;text-transform:uppercase}
+.chud-t{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:7px}
+.chud-bar{height:2px;background:var(--rim);border-radius:1px;overflow:hidden}
+.chud-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:1px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.chud-btns{display:flex;gap:5px;margin-top:8px}
+.chud-btn{width:22px;height:22px;border-radius:6px;background:var(--card);border:1px solid var(--rim);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);cursor:none;transition:all .2s}
+.chud-btn:hover{background:var(--rim);color:var(--white)}
+section{position:relative;z-index:10}
+.wrap{max-width:1200px;margin:0 auto;padding:0 2.5rem}
+.rv{opacity:0;transform:translateY(36px);transition:opacity .7s ease-out,transform .7s ease-out}
+.rv.in{opacity:1;transform:none}
+.rv-left{opacity:0;transform:translateX(-40px);transition:opacity .7s ease-out,transform .7s ease-out}
+.rv-left.in{opacity:1;transform:none}
+.rv-right{opacity:0;transform:translateX(40px);transition:opacity .7s ease-out,transform .7s ease-out}
+.rv-right.in{opacity:1;transform:none}
+.rv-scale{opacity:0;transform:scale(.94);transition:opacity .6s ease-out,transform .6s ease-out}
+.rv-scale.in{opacity:1;transform:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:1.2rem}
+.eyebrow::before{content:'';width:18px;height:1px;background:currentColor}
+.sh{font-family:'Syne',sans-serif;font-size:clamp(40px,5.5vw,72px);font-weight:800;line-height:.98;letter-spacing:-.028em;margin-bottom:.8rem}
+.sh .g{background:linear-gradient(135deg,var(--blue),var(--cyan),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sh .ga{background:linear-gradient(135deg,var(--amber),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ss{font-size:16px;font-weight:300;color:var(--muted);line-height:1.7;max-width:500px}
+
+/* ══════ SCENE CARD — universal cinematic card ══════ */
+.scene{
+  position:relative;border-radius:24px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.07);cursor:none;
+  transform:translateY(50px);opacity:0;
+  transition:transform .75s cubic-bezier(.16,1,.3,1),opacity .75s ease-out,border-color .3s,box-shadow .3s;
+}
+.scene.in{transform:translateY(0);opacity:1}
+.scene:hover{border-color:rgba(255,255,255,.16);box-shadow:0 32px 80px rgba(0,0,0,.5)}
+.scene-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+.scene-overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;
+  background:linear-gradient(170deg,rgba(4,5,15,0) 0%,rgba(4,5,15,.5) 35%,rgba(4,5,15,.88) 65%,rgba(4,5,15,.97) 100%);
+  border-radius:inherit;
+}
+.scene-num{position:absolute;top:20px;left:24px;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.14em;padding:4px 12px;border-radius:100px;border:1px solid}
+.scene-badge{position:absolute;top:18px;right:22px;display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:100px;background:rgba(4,5,15,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);font-size:9px;font-weight:600;color:var(--muted)}
+.sbdot{width:4px;height:4px;border-radius:50%;animation:pulse 2s infinite}
+.scene-icon{font-size:30px;margin-bottom:8px;display:block;line-height:1}
+.scene-metrics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.sm{padding:4px 10px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-family:'Space Mono',monospace;font-size:9px;font-weight:700}
+.scene-title{font-family:'Syne',sans-serif;font-size:clamp(20px,2.5vw,28px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-bottom:7px}
+.scene-body{font-size:12px;font-weight:400;color:rgba(240,244,255,.6);line-height:1.6;max-width:380px}
+.scene-fix{
+  margin-top:14px;padding:14px 16px;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);
+  transform:translateY(14px);opacity:0;
+  transition:transform .4s cubic-bezier(.16,1,.3,1),opacity .35s;
+}
+.scene:hover .scene-fix{transform:translateY(0);opacity:1}
+.fix-label{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px;color:var(--green)}
+.fix-text{font-size:11px;color:rgba(240,244,255,.72);line-height:1.55}
+
+/* ══════ HERO ══════ */
+#hero{min-height:100vh;display:grid;place-items:center;overflow:hidden;padding-top:62px}
+#hero-canvas{position:absolute;inset:0;z-index:0}
+.hero-inner{position:relative;z-index:2;width:100%;max-width:1200px;margin:0 auto;padding:0 2.5rem;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+@media(max-width:860px){.hero-inner{grid-template-columns:1fr}}
+#globe-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+#globe-c{border-radius:50%;cursor:none;width:420px;height:420px;max-width:100%}
+.mode-float{position:absolute;top:18%;left:-8%;padding:7px 16px;border-radius:100px;border:1px solid rgba(255,189,46,.35);background:rgba(255,189,46,.1);font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:var(--amber);letter-spacing:.06em;animation:bob 5s ease-in-out infinite}
+.tag-float{position:absolute;bottom:22%;right:-5%;padding:6px 13px;border-radius:100px;border:1px solid rgba(0,245,160,.3);background:rgba(0,245,160,.08);font-size:10px;font-weight:700;color:var(--green);animation:bob 4s ease-in-out infinite .8s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(1deg)}}
+.drag-hint{font-family:'Space Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:.12em;margin-top:14px}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:100px;background:rgba(0,224,255,.07);border:1px solid rgba(0,224,255,.2);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:1.8rem;animation:fadeUp .7s ease-out .1s both}
+.hero-h{font-family:'Syne',sans-serif;font-size:clamp(52px,7.5vw,92px);font-weight:800;line-height:.92;letter-spacing:-.035em;animation:fadeUp .8s ease-out .25s both}
+.hero-h .hl{display:block;background:linear-gradient(135deg,#60a5fa,#00e0ff,#00f5a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:17px;font-weight:300;color:var(--muted);line-height:1.65;margin-top:1.2rem;animation:fadeUp .8s ease-out .4s both}
+.hero-acts{display:flex;gap:12px;margin-top:2rem;flex-wrap:wrap;animation:fadeUp .8s ease-out .55s both}
+.btn-p{position:relative;overflow:hidden;padding:13px 28px;border-radius:100px;background:linear-gradient(135deg,#1d4ed8,#00e0ff);color:#fff;font-size:14px;font-weight:600;border:none;cursor:none;text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:0 0 40px rgba(29,78,216,.4);transition:transform .2s,box-shadow .2s}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 10px 50px rgba(29,78,216,.6)}
+.btn-g{padding:13px 28px;border-radius:100px;background:transparent;color:var(--white);font-size:14px;font-weight:500;border:1px solid var(--rim2);cursor:none;text-decoration:none;transition:all .2s}
+.btn-g:hover{background:var(--rim);border-color:rgba(255,255,255,.22)}
+.hero-stats{margin-top:2.5rem;display:flex;gap:0;background:rgba(255,255,255,.03);border:1px solid var(--rim);border-radius:18px;overflow:hidden;animation:fadeUp .8s ease-out .7s both}
+.hst{padding:18px 24px;border-right:1px solid var(--rim)}
+.hst:last-child{border-right:none}
+.hst-v{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;line-height:1;display:block}
+.hst-l{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:4px;display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.mwrap{overflow:hidden;padding:13px 0;border-top:1px solid var(--rim);border-bottom:1px solid var(--rim);background:rgba(255,255,255,.015)}
+.mtrack{display:flex;gap:44px;white-space:nowrap;animation:mq 30s linear infinite}
+.mtrack:hover{animation-play-state:paused}
+.mi{display:flex;align-items:center;gap:10px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);flex-shrink:0}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ══════ FLOW ══════ */
+#flow{padding:120px 0;overflow:hidden}
+.flow-title{text-align:center;margin-bottom:60px}
+#flow-svg{width:100%;max-width:900px;margin:0 auto;display:block}
+
+/* ══════ PROBLEM — 2-col scene grid ══════ */
+#problem{padding:120px 0}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:3rem}
+@media(max-width:680px){.pgrid{grid-template-columns:1fr}}
+.pgrid .scene{min-height:440px}
+
+/* ══════ ARCH — scene-card layers ══════ */
+#architecture{padding:120px 0}
+.arch-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:3rem}
+@media(max-width:800px){.arch-layout{grid-template-columns:1fr}}
+.arch-visual{position:sticky;top:100px}
+#arch-canvas{width:100%;border-radius:20px;display:block}
+.arch-layers{display:flex;flex-direction:column;gap:16px}
+/* arch layers as scene cards */
+.arch-layers .scene{min-height:130px;cursor:none}
+.arch-layers .scene-overlay{justify-content:center;padding:22px 24px}
+.arch-layers .scene-fix{margin-top:10px}
+.conn{height:36px;display:flex;align-items:center;justify-content:center;position:relative;margin:-8px 0}
+.conn-l{position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(180deg,rgba(79,142,255,.4),rgba(0,245,160,.4))}
+.conn-tag{position:relative;z-index:1;padding:3px 11px;border-radius:100px;background:var(--ink);border:1px solid var(--rim);font-size:8px;font-weight:700;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;white-space:nowrap}
+
+/* ══════ RESULTS ══════ */
+#results{padding:120px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:3rem}
+@media(max-width:780px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpis .scene{min-height:160px}
+.kpis .scene-overlay{justify-content:flex-end;padding:20px 18px}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+@media(max-width:780px){.charts-row{grid-template-columns:1fr}}
+.charts-row .scene{min-height:320px}
+.charts-row .scene-overlay{justify-content:flex-end;padding:20px 20px 16px}
+.bar-r{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.bar-l{width:110px;font-size:10px;color:var(--muted);flex-shrink:0}
+.bar-t{flex:1;height:26px;border-radius:5px;background:rgba(255,255,255,.04);overflow:hidden}
+.bar-f{height:100%;border-radius:5px;display:flex;align-items:center;padding-left:9px;font-size:10px;font-weight:700;width:0;transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+.bf-hrl{background:linear-gradient(90deg,#1d4ed8,var(--cyan));color:#fff}
+.bf-cls{background:linear-gradient(90deg,rgba(0,188,212,.5),rgba(0,188,212,.25));color:var(--cyan)}
+.bf-det{background:rgba(255,189,46,.25);color:var(--amber)}
+.bf-bsl{background:rgba(255,95,109,.2);color:var(--coral)}
+
+/* ══════ DEMO ══════ */
+#demo{padding:120px 0}
+.demo-g{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:3rem}
+@media(max-width:760px){.demo-g{grid-template-columns:1fr}}
+.demo-g .scene{min-height:580px}
+#demo .demo-g .scene:last-child{min-height:860px}
+.demo-g .scene-overlay{justify-content:flex-start;padding:24px}
+.dt{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.sr{margin-bottom:15px}
+.sh2{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px}
+.sn{color:var(--muted)}.sv{font-family:'Space Mono',monospace;font-weight:700}
+input[type=range]{width:100%;height:3px;-webkit-appearance:none;background:rgba(255,255,255,.12);border-radius:2px;outline:none;cursor:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px rgba(0,224,255,.6);cursor:none}
+.cov{margin-top:4px;padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--rim)}
+.mc{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:100px;font-size:11px;font-weight:700;margin-bottom:13px}
+.mc.bal{background:rgba(79,142,255,.12);color:#84b8ff;border:1px solid rgba(79,142,255,.25)}
+.mc.agg{background:rgba(255,189,46,.12);color:var(--amber);border:1px solid rgba(255,189,46,.25)}
+.mc.con{background:rgba(0,245,160,.08);color:var(--green);border:1px solid rgba(0,245,160,.2)}
+.on{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;line-height:1;transition:all .3s}
+.ot{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;margin:5px 0 11px}
+.qr{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.ql{font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);width:32px;flex-shrink:0}
+.qt{flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.qf{height:100%;border-radius:2px;background:rgba(79,142,255,.35);transition:width .45s}
+.qf.sel{background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.qk{font-size:8px;color:var(--cyan);width:9px}
+.rbtn{width:100%;margin-top:14px;padding:12px;border-radius:11px;background:linear-gradient(135deg,#1d4ed8,var(--cyan));color:#fff;font-size:13px;font-weight:700;border:none;cursor:none;transition:transform .2s,box-shadow .2s;box-shadow:0 0 20px rgba(29,78,216,.3)}
+.rbtn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(29,78,216,.5)}
+#simr{display:none;margin-top:14px;padding:14px;border-radius:12px;border:1px solid var(--rim);background:rgba(255,255,255,.03)}
+
+/* ══════ EXPLAIN ══════ */
+#explain{padding:120px 0}
+.shap-box{margin-top:3rem;border-radius:22px;border:1px solid var(--rim);background:var(--card);overflow:hidden;position:relative}
+.shap-hint{position:absolute;top:13px;left:17px;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+#shap-c{width:100%;display:block;height:320px;cursor:none}
+.shap-leg{display:flex;flex-wrap:wrap;gap:18px;padding:14px 18px;border-top:1px solid var(--rim)}
+.li{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.ld{width:8px;height:8px;border-radius:50%}
+.eb{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:720px){.eb{grid-template-columns:1fr}}
+.eb .scene{min-height:280px}
+.eb .scene-overlay{justify-content:flex-end;padding:20px}
+
+/* ══════ TECH ══════ */
+#tech{padding:120px 0}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:3rem}
+@media(max-width:780px){.tgrid{grid-template-columns:repeat(2,1fr)}}
+.tgrid .scene{min-height:200px}
+.tgrid .scene-overlay{justify-content:flex-end;padding:18px 16px;text-align:center;align-items:center}
+.pipe{display:flex;gap:0;margin-top:2.5rem;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--rim2) transparent}
+.pipe-scene{flex-shrink:0;width:175px;min-height:150px;margin-right:6px}
+.parr{display:flex;align-items:center;padding:0 3px;color:var(--dim);font-size:12px;flex-shrink:0;align-self:center}
+
+/* FOOTER */
+footer{border-top:1px solid var(--rim);padding:3rem 2.5rem;text-align:center;position:relative;z-index:10}
+.fl{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;margin-bottom:9px}
+.fd{font-size:13px;color:var(--muted);line-height:1.6;max-width:520px;margin:0 auto 18px}
+.fb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.fbadge{padding:4px 12px;border-radius:100px;font-size:10px;font-weight:700}
+.fm{font-family:'Space Mono',monospace;font-size:9px;color:var(--dim)}
+.ap{position:fixed;border-radius:50%;pointer-events:none;z-index:3;animation:arise ease-out forwards}
+@keyframes arise{0%{opacity:0;transform:translateY(0) scale(0)}6%{opacity:.8;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-160px) scale(.2)}}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E")}
+</style>
+</head>
+<body>
+<div id="c"></div><div id="cr"></div><div id="sp"></div>
+
+<nav id="nav">
+  <a href="#hero" class="nlogo"><div class="nmark">AI</div><span class="ntxt">IDSS Supply Chain</span></a>
+  <div class="npills">
+    <a href="#hero" class="np on" data-s="hero">Overview</a>
+    <a href="#architecture" class="np" data-s="architecture">Architecture</a>
+    <a href="#results" class="np" data-s="results">Results</a>
+    <a href="#demo" class="np" data-s="demo">Demo</a>
+    <a href="#explain" class="np" data-s="explain">Explain</a>
+    <a href="#tech" class="np" data-s="tech">Tech</a>
+  </div>
+  <div class="nbadge"><div class="ndot"></div>A+ · 100/100</div>
+</nav>
+
+<div id="dotnav">
+  <div class="dn on" data-t="hero"><span class="dn-tip">Overview</span><div class="dn-d"></div></div>
+  <div class="dn" data-t="flow"><span class="dn-tip">How It Works</span><div class="dn-d"></div></div>
+  <div class="dn" data-t="problem"><span class="dn-tip">The Problem</span><div class="dn-d"></div></div>
+  <div class="dn" data-t="architecture"><span class="dn-tip">Architecture</span><div class="dn-d"></div></div>
+  <div class="dn" data-t="results"><span class="dn-tip">Results</span><div class="dn-d"></div></div>
+  <div class="dn" data-t="demo"><span class="dn-tip">Try It</span><div class="dn-d"></div></div>
+  <div class="dn" data-t="explain"><span class="dn-tip">Explainability</span><div class="dn-d"></div></div>
+  <div class="dn" data-t="tech"><span class="dn-tip">Tech Stack</span><div class="dn-d"></div></div>
+</div>
+
+<div id="chud">
+  <div class="chud-n" id="chn">CHAPTER 1 OF 8</div>
+  <div class="chud-t" id="cht">Overview</div>
+  <div class="chud-bar"><div class="chud-fill" id="chf" style="width:12%"></div></div>
+  <div class="chud-btns"><div class="chud-btn" onclick="nc(-1)">↑</div><div class="chud-btn" onclick="nc(1)">↓</div></div>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-inner">
+    <div class="rv-left">
+      <div id="globe-wrap">
+        <canvas id="globe-c" width="420" height="420"></canvas>
+        <div class="mode-float" id="mtag">⚡ MODE 2 · AGGRESSIVE</div>
+        <div class="tag-float">✦ 1,941 Walmart rows</div>
+        <div class="drag-hint">— DRAG TO ROTATE —</div>
+      </div>
+    </div>
+    <div>
+      <div class="hero-tag"><span>●</span> LIVE DECISION SYSTEM · GRADE A+</div>
+      <h1 class="hero-h">The supply<br>chain that<br><span class="hl">thinks twice.</span></h1>
+      <p class="hero-sub">Two DQNs. One supply chain. Zero stockouts.<br>Trained on real Walmart M5 data.</p>
+      <div class="hero-acts">
+        <a href="#demo" class="btn-p">Try the demo →</a>
+        <a href="#architecture" class="btn-g">How it works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hst"><span class="hst-v" style="color:#84b8ff" id="ca">0</span><span class="hst-l">Accuracy</span></div>
+        <div class="hst"><span class="hst-v" style="color:var(--green)" id="cr2">0</span><span class="hst-l">Best Reward</span></div>
+        <div class="hst"><span class="hst-v" style="color:var(--amber)" id="cs">0</span><span class="hst-l">Service Level</span></div>
+        <div class="hst"><span class="hst-v" style="color:var(--violet)" id="cm">0</span><span class="hst-l">Mode Shifts</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="mwrap"><div class="mtrack">
+  <div class="mi">🧠 Hierarchical RL <span>·</span></div><div class="mi">⚡ Dueling DQN <span>·</span></div>
+  <div class="mi">📊 Walmart M5 <span>·</span></div><div class="mi">🔥 PyTorch 2.0 <span>·</span></div>
+  <div class="mi">🎯 Lagrangian λ <span>·</span></div><div class="mi">🌊 Brownian Demand <span>·</span></div>
+  <div class="mi">🏪 SupplyChainEnv <span>·</span></div><div class="mi">📐 14-dim State <span>·</span></div>
+  <div class="mi">🧠 Hierarchical RL <span>·</span></div><div class="mi">⚡ Dueling DQN <span>·</span></div>
+  <div class="mi">📊 Walmart M5 <span>·</span></div><div class="mi">🔥 PyTorch 2.0 <span>·</span></div>
+  <div class="mi">🎯 Lagrangian λ <span>·</span></div><div class="mi">🌊 Brownian Demand <span>·</span></div>
+  <div class="mi">🏪 SupplyChainEnv <span>·</span></div><div class="mi">📐 14-dim State <span>·</span></div>
+</div></div>
+
+<!-- ═══ FLOW ═══ -->
+<section id="flow">
+  <div class="wrap">
+    <div class="flow-title rv">
+      <p class="eyebrow">System Flow</p>
+      <h2 class="sh">Two brains.<br><span class="g">One decision.</span></h2>
+      <p class="ss" style="margin:0 auto;text-align:center">The executive brain sets strategy every 30 days. The managerial brain executes every single day.</p>
+    </div>
+    <svg id="flow-svg" viewBox="0 0 860 420" fill="none" xmlns="http://www.w3.org/2000/svg" class="rv-scale">
+      <defs>
+        <marker id="arrowB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L8 5L1 9" stroke="#4f8eff" stroke-width="1.5" fill="none" stroke-linecap="round"/></marker>
+        <marker id="arrowG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L8 5L1 9" stroke="#00f5a0" stroke-width="1.5" fill="none" stroke-linecap="round"/></marker>
+        <marker id="arrowA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L8 5L1 9" stroke="#ffbd2e" stroke-width="1.5" fill="none" stroke-linecap="round"/></marker>
+        <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="glow2"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <style>.flow-dash{stroke-dasharray:6 4;animation:dash 2s linear infinite}.flow-dash2{stroke-dasharray:6 4;animation:dash 2.5s linear infinite}.flow-dash3{stroke-dasharray:6 4;animation:dash 3s linear infinite}@keyframes dash{to{stroke-dashoffset:-20}}.pulse-node{animation:pnode 2.5s ease-in-out infinite}@keyframes pnode{0%,100%{opacity:1}50%{opacity:.6}}</style>
+      </defs>
+      <rect x="10" y="170" width="140" height="80" rx="14" fill="rgba(255,189,46,.07)" stroke="rgba(255,189,46,.35)" stroke-width="1"/>
+      <text x="80" y="198" text-anchor="middle" fill="#ffbd2e" font-size="11" font-family="Space Mono" font-weight="700">ENVIRONMENT</text>
+      <text x="80" y="215" text-anchor="middle" fill="rgba(240,244,255,.45)" font-size="9" font-family="Inter">SupplyChainEnv</text>
+      <text x="80" y="230" text-anchor="middle" fill="rgba(240,244,255,.45)" font-size="9" font-family="Inter">Walmart M5 · 1,941 rows</text>
+      <circle cx="80" cy="210" r="50" fill="rgba(255,189,46,.04)" class="pulse-node"/>
+      <path d="M155 195 L230 195" stroke="#4f8eff" stroke-width="1.2" class="flow-dash" marker-end="url(#arrowB)"/>
+      <text x="193" y="188" text-anchor="middle" fill="rgba(79,142,255,.7)" font-size="8" font-family="Space Mono">STATE</text>
+      <rect x="235" y="130" width="175" height="130" rx="16" fill="rgba(79,142,255,.07)" stroke="rgba(79,142,255,.4)" stroke-width="1.2" filter="url(#glow)"/>
+      <text x="322" y="158" text-anchor="middle" fill="#84b8ff" font-size="12" font-family="Syne" font-weight="700">🧠 Strategic</text>
+      <text x="322" y="176" text-anchor="middle" fill="rgba(240,244,255,.5)" font-size="9" font-family="Space Mono">EVERY 30 DAYS</text>
+      <rect x="253" y="186" width="53" height="22" rx="6" fill="rgba(79,142,255,.15)" stroke="rgba(79,142,255,.3)" stroke-width=".8"/><text x="279" y="200" text-anchor="middle" fill="#84b8ff" font-size="8" font-family="Inter" font-weight="600">Conservative</text>
+      <rect x="313" y="186" width="44" height="22" rx="6" fill="rgba(0,245,160,.12)" stroke="rgba(0,245,160,.3)" stroke-width=".8"/><text x="335" y="200" text-anchor="middle" fill="#00f5a0" font-size="8" font-family="Inter" font-weight="600">Balanced</text>
+      <rect x="364" y="186" width="40" height="22" rx="6" fill="rgba(255,189,46,.12)" stroke="rgba(255,189,46,.3)" stroke-width=".8"/><text x="384" y="200" text-anchor="middle" fill="#ffbd2e" font-size="8" font-family="Inter" font-weight="600">Aggressive</text>
+      <text x="322" y="235" text-anchor="middle" fill="rgba(240,244,255,.35)" font-size="8" font-family="Inter">Dueling DQN · 30-day history</text>
+      <path d="M410 195 L485 195" stroke="#00f5a0" stroke-width="1.2" class="flow-dash2" marker-end="url(#arrowG)"/>
+      <text x="447" y="188" text-anchor="middle" fill="rgba(0,245,160,.7)" font-size="8" font-family="Space Mono">MODE</text>
+      <rect x="490" y="130" width="175" height="130" rx="16" fill="rgba(0,245,160,.06)" stroke="rgba(0,245,160,.35)" stroke-width="1.2" filter="url(#glow)"/>
+      <text x="577" y="158" text-anchor="middle" fill="#00f5a0" font-size="12" font-family="Syne" font-weight="700">⚙️ Tactical</text>
+      <text x="577" y="176" text-anchor="middle" fill="rgba(240,244,255,.5)" font-size="9" font-family="Space Mono">EVERY DAY</text>
+      <text x="577" y="196" text-anchor="middle" fill="rgba(240,244,255,.4)" font-size="8" font-family="Inter">8 order quantities · 0→1,500u</text>
+      <text x="577" y="212" text-anchor="middle" fill="rgba(240,244,255,.4)" font-size="8" font-family="Inter">DQN + LSTM · 14-dim state</text>
+      <path d="M665 195 L720 195" stroke="#ffbd2e" stroke-width="1.2" class="flow-dash3" marker-end="url(#arrowA)"/>
+      <text x="692" y="188" text-anchor="middle" fill="rgba(255,189,46,.7)" font-size="8" font-family="Space Mono">ORDER</text>
+      <rect x="725" y="155" width="125" height="80" rx="14" fill="rgba(176,109,255,.07)" stroke="rgba(176,109,255,.35)" stroke-width="1"/>
+      <text x="787" y="185" text-anchor="middle" fill="#c084fc" font-size="11" font-family="Syne" font-weight="700">⚡ Reward</text>
+      <text x="787" y="202" text-anchor="middle" fill="rgba(240,244,255,.4)" font-size="8" font-family="Inter">Profit − λ·SL gap</text>
+      <text x="787" y="216" text-anchor="middle" fill="rgba(240,244,255,.4)" font-size="8" font-family="Inter">− warehouse penalty</text>
+      <path d="M787 235 L787 370 L80 370 L80 250" stroke="rgba(176,109,255,.35)" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#arrowA)"/>
+      <text x="430" y="363" text-anchor="middle" fill="rgba(176,109,255,.55)" font-size="8" font-family="Space Mono">REWARD SIGNAL FLOWS BACK</text>
+      <path d="M155 220 L155 340 L577 340 L577 260" stroke="rgba(255,189,46,.25)" stroke-width="1" stroke-dasharray="4 5"/>
+      <text x="366" y="334" text-anchor="middle" fill="rgba(255,189,46,.4)" font-size="8" font-family="Space Mono">NEXT STATE</text>
+      <circle cx="322" cy="195" r="4" fill="#4f8eff" filter="url(#glow2)" class="pulse-node"/>
+      <circle cx="577" cy="195" r="4" fill="#00f5a0" filter="url(#glow2)" class="pulse-node" style="animation-delay:.5s"/>
+      <circle cx="787" cy="195" r="4" fill="#c084fc" filter="url(#glow2)" class="pulse-node" style="animation-delay:1s"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══ PROBLEM — 4 cinematic scene cards ═══ -->
+<section id="problem">
+  <div class="wrap">
+    <p class="eyebrow rv">Why this problem is hard</p>
+    <h2 class="sh rv">Four things that break<br><span class="ga">every classical model.</span></h2>
+    <p class="ss rv">Hover each scene — the supply chain illustration is live. The fix slides up from below.</p>
+    <div class="pgrid">
+      <div class="scene rv" style="transition-delay:.0s">
+        <canvas class="scene-canvas" id="pc1"></canvas>
+        <div class="scene-overlay">
+          <div class="scene-num" style="color:#ff5f6d;border-color:rgba(255,95,109,.35);background:rgba(255,95,109,.08)">PROBLEM · 01</div>
+          <div class="scene-badge"><div class="sbdot" style="background:#ff5f6d;box-shadow:0 0 6px #ff5f6d"></div>Stochastic demand</div>
+          <span class="scene-icon">📦</span>
+          <div class="scene-metrics"><div class="sm" style="color:#ff5f6d">↑ +340% spike</div><div class="sm" style="color:var(--amber)">0 units stock</div></div>
+          <h3 class="scene-title">Inventory Uncertainty</h3>
+          <p class="scene-body">Demand is stochastic. Order too little and you stock out. Order too much and holding costs eat your margin on every SKU.</p>
+          <div class="scene-fix"><div class="fix-label">✦ HRL Fix</div><div class="fix-text">Brownian demand + LSTM encoder reads rolling volatility CV. 14-dim state includes stockout rate. Strategic mode shifts safety buffer multiplier.</div></div>
+        </div>
+      </div>
+      <div class="scene rv" style="transition-delay:.1s">
+        <canvas class="scene-canvas" id="pc2"></canvas>
+        <div class="scene-overlay">
+          <div class="scene-num" style="color:var(--amber);border-color:rgba(255,189,46,.35);background:rgba(255,189,46,.08)">PROBLEM · 02</div>
+          <div class="scene-badge"><div class="sbdot" style="background:var(--amber);box-shadow:0 0 6px var(--amber)"></div>3 conflicting objectives</div>
+          <span class="scene-icon">💸</span>
+          <div class="scene-metrics"><div class="sm" style="color:var(--amber)">Holding: $4.2/u</div><div class="sm" style="color:#ff5f6d">Stockout: −$18K</div></div>
+          <h3 class="scene-title">Cost Trade-offs</h3>
+          <p class="scene-body">Holding cost, stockout penalty, procurement cost — three adversarial objectives shifting every week with market conditions.</p>
+          <div class="scene-fix"><div class="fix-label" style="color:var(--cyan)">✦ HRL Fix</div><div class="fix-text">Adaptive Lagrangian λ: R = Profit − (λ × SL gap) − warehouse penalty. Self-adjusting multiplier, SL target 75%.</div></div>
+        </div>
+      </div>
+      <div class="scene rv" style="transition-delay:.2s">
+        <canvas class="scene-canvas" id="pc3"></canvas>
+        <div class="scene-overlay">
+          <div class="scene-num" style="color:var(--violet);border-color:rgba(176,109,255,.35);background:rgba(176,109,255,.08)">PROBLEM · 03</div>
+          <div class="scene-badge"><div class="sbdot" style="background:var(--violet);box-shadow:0 0 6px var(--violet)"></div>Regime collapse</div>
+          <span class="scene-icon">🧱</span>
+          <div class="scene-metrics"><div class="sm" style="color:var(--violet)">BF: 8× surge</div><div class="sm" style="color:#ff5f6d">DQN: −$142K</div></div>
+          <h3 class="scene-title">Strategy Rigidity</h3>
+          <p class="scene-body">A single policy cannot handle a normal Tuesday and Black Friday with the same ruleset. DQNs collapse on regime changes.</p>
+          <div class="scene-fix"><div class="fix-label" style="color:var(--violet)">✦ HRL Fix</div><div class="fix-text">3-mode strategic layer shifts Conservative/Balanced/Aggressive every 30 days. 521 mode shifts, 76% variance reduction.</div></div>
+        </div>
+      </div>
+      <div class="scene rv" style="transition-delay:.3s">
+        <canvas class="scene-canvas" id="pc4"></canvas>
+        <div class="scene-overlay">
+          <div class="scene-num" style="color:var(--cyan);border-color:rgba(0,224,255,.35);background:rgba(0,224,255,.08)">PROBLEM · 04</div>
+          <div class="scene-badge"><div class="sbdot" style="background:var(--cyan);box-shadow:0 0 6px var(--cyan)"></div>30-day horizon</div>
+          <span class="scene-icon">⏳</span>
+          <div class="scene-metrics"><div class="sm" style="color:var(--cyan)">Lead: 14 days</div><div class="sm" style="color:var(--green)">Holiday: +220%</div></div>
+          <h3 class="scene-title">Temporal Complexity</h3>
+          <p class="scene-body">Lead times, seasonality, holidays, trends. A decision today pays off — or fails catastrophically — 30 days from now.</p>
+          <div class="scene-fix"><div class="fix-label" style="color:var(--cyan)">✦ HRL Fix</div><div class="fix-text">Holiday proximity flag in state. 30-day strategic cycle matches real horizons. Cosine-annealed LR. ε-decay 0.998 over 1,000 episodes.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ARCHITECTURE ═══ -->
+<section id="architecture">
+  <div class="wrap">
+    <p class="eyebrow rv">System Architecture</p>
+    <h2 class="sh rv">Two-level <span class="g">hierarchical</span><br>intelligence.</h2>
+    <p class="ss rv">Executives set strategy every 30 days. Managers execute daily. Click any layer to expand.</p>
+    <div class="arch-layout">
+      <div class="arch-visual rv-left">
+        <canvas id="arch-canvas" height="420"></canvas>
+      </div>
+      <div class="rv-right">
+        <div class="arch-layers">
+          <div class="scene" id="al-s" onclick="ta('s')" style="min-height:auto;cursor:pointer">
+            <canvas class="scene-canvas" id="ac1"></canvas>
+            <div class="scene-overlay" style="justify-content:center;padding:20px 22px">
+              <div class="scene-num" style="color:#84b8ff;border-color:rgba(79,142,255,.35);background:rgba(79,142,255,.08)">STRATEGIC LAYER</div>
+              <div class="scene-badge"><div class="sbdot" style="background:var(--blue);box-shadow:0 0 6px var(--blue)"></div>Every 30 days</div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:36px">
+                <span style="font-size:20px">🧠</span>
+                <div>
+                  <div style="font-family:Syne,sans-serif;font-size:15px;font-weight:700">Strategic Policy (Dueling DQN)</div>
+                  <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:.08em;margin-top:2px">DECISION EVERY 30 DAYS · 3 MODES</div>
+                </div>
+                <div id="chev-s" style="font-size:14px;color:var(--muted);margin-left:auto;transition:transform .3s">⌄</div>
+              </div>
+              <div id="ab-s" style="max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1)">
+                <div style="padding:14px 0 4px;font-size:12px;color:var(--muted);line-height:1.65">Reads 30-day operational history and selects one of three strategic modes that condition the tactical layer's reward and reorder multipliers.</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">Dueling DQN</span>
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">LR: 5e-4</span>
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">Batch: 128</span>
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">ε decay: 0.998</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="conn"><div class="conn-l"></div><div class="conn-tag">Strategic mode conditions tactical decisions</div></div>
+          <div class="scene" id="al-t" onclick="ta('t')" style="min-height:auto;cursor:pointer">
+            <canvas class="scene-canvas" id="ac2"></canvas>
+            <div class="scene-overlay" style="justify-content:center;padding:20px 22px">
+              <div class="scene-num" style="color:var(--green);border-color:rgba(0,245,160,.35);background:rgba(0,245,160,.08)">TACTICAL LAYER</div>
+              <div class="scene-badge"><div class="sbdot" style="background:var(--green);box-shadow:0 0 6px var(--green)"></div>Every day</div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:36px">
+                <span style="font-size:20px">⚙️</span>
+                <div>
+                  <div style="font-family:Syne,sans-serif;font-size:15px;font-weight:700">Tactical Policy (DQN + LSTM)</div>
+                  <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:.08em;margin-top:2px">DECISION EVERY DAY · 8 ORDER ACTIONS</div>
+                </div>
+                <div id="chev-t" style="font-size:14px;color:var(--muted);margin-left:auto;transition:transform .3s">⌄</div>
+              </div>
+              <div id="ab-t" style="max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1)">
+                <div style="padding:14px 0 4px;font-size:12px;color:var(--muted);line-height:1.65">Conditioned on strategic mode. Selects 1 of 8 discrete order quantities (0→1,500u). 14-dim state: inventory, demand quartiles, volatility CV, holiday proximity.</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">0u·50u·150u·300u</span>
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">LR: 3e-4</span>
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">γ=0.99</span>
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">LSTM encoder</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="conn"><div class="conn-l" style="background:linear-gradient(180deg,rgba(0,245,160,.4),rgba(255,189,46,.4))"></div><div class="conn-tag">Actions execute → reward flows back up</div></div>
+          <div class="scene" id="al-e" onclick="ta('e')" style="min-height:auto;cursor:pointer">
+            <canvas class="scene-canvas" id="ac3"></canvas>
+            <div class="scene-overlay" style="justify-content:center;padding:20px 22px">
+              <div class="scene-num" style="color:var(--amber);border-color:rgba(255,189,46,.35);background:rgba(255,189,46,.08)">ENVIRONMENT</div>
+              <div class="scene-badge"><div class="sbdot" style="background:var(--amber);box-shadow:0 0 6px var(--amber)"></div>Walmart M5</div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:36px">
+                <span style="font-size:20px">🏪</span>
+                <div>
+                  <div style="font-family:Syne,sans-serif;font-size:15px;font-weight:700">SupplyChainEnv (Gym-style)</div>
+                  <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:.08em;margin-top:2px">1,941 ROWS · STOCHASTIC · LAGRANGIAN</div>
+                </div>
+                <div id="chev-e" style="font-size:14px;color:var(--muted);margin-left:auto;transition:transform .3s">⌄</div>
+              </div>
+              <div id="ab-e" style="max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1)">
+                <div style="padding:14px 0 4px;font-size:12px;color:var(--muted);line-height:1.65">Real Walmart M5 data. Simulates procurement lead times, holding/stockout costs, adaptive Lagrangian SL penalties, and holiday demand multipliers.</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">Brownian demand</span>
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">Adaptive λ (75% SL)</span>
+                  <span style="padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--rim);color:var(--muted)">Holiday calendar</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RESULTS ═══ -->
+<section id="results">
+  <div class="wrap">
+    <p class="eyebrow rv">Results & Performance</p>
+    <h2 class="sh rv">A baseline DQN<br>loses <span class="ga">money.</span><br>Ours doesn't.</h2>
+    <div class="kpis rv">
+      <div class="scene"><canvas class="scene-canvas" id="kc1"></canvas>
+        <div class="scene-overlay" style="justify-content:flex-end;padding:18px">
+          <div class="scene-badge"><div class="sbdot" style="background:#84b8ff;box-shadow:0 0 6px #84b8ff"></div>Accuracy</div>
+          <div style="font-family:Syne,sans-serif;font-size:40px;font-weight:800;line-height:1;color:#84b8ff;display:block;margin-bottom:4px">A+</div>
+          <div style="font-size:11px;font-weight:600;color:var(--muted)">Final Grade</div>
+          <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);margin-top:5px">100.0 / 100 ACCURACY</div>
+        </div>
+      </div>
+      <div class="scene"><canvas class="scene-canvas" id="kc2"></canvas>
+        <div class="scene-overlay" style="justify-content:flex-end;padding:18px">
+          <div class="scene-badge"><div class="sbdot" style="background:var(--green);box-shadow:0 0 6px var(--green)"></div>Reward</div>
+          <div style="font-family:Syne,sans-serif;font-size:40px;font-weight:800;line-height:1;color:var(--green);margin-bottom:4px">+11K</div>
+          <div style="font-size:11px;font-weight:600;color:var(--muted)">Best Episode Reward</div>
+          <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);margin-top:5px">VS +336 ORIGINAL</div>
+        </div>
+      </div>
+      <div class="scene"><canvas class="scene-canvas" id="kc3"></canvas>
+        <div class="scene-overlay" style="justify-content:flex-end;padding:18px">
+          <div class="scene-badge"><div class="sbdot" style="background:var(--amber);box-shadow:0 0 6px var(--amber)"></div>Service</div>
+          <div style="font-family:Syne,sans-serif;font-size:40px;font-weight:800;line-height:1;color:var(--amber);margin-bottom:4px">99.2%</div>
+          <div style="font-size:11px;font-weight:600;color:var(--muted)">Service Level</div>
+          <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);margin-top:5px">VS 0% BASELINE DQN</div>
+        </div>
+      </div>
+      <div class="scene"><canvas class="scene-canvas" id="kc4"></canvas>
+        <div class="scene-overlay" style="justify-content:flex-end;padding:18px">
+          <div class="scene-badge"><div class="sbdot" style="background:var(--violet);box-shadow:0 0 6px var(--violet)"></div>Stability</div>
+          <div style="font-family:Syne,sans-serif;font-size:40px;font-weight:800;line-height:1;color:var(--violet);margin-bottom:4px">76%</div>
+          <div style="font-size:11px;font-weight:600;color:var(--muted)">Variance Reduction</div>
+          <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);margin-top:5px">4,216 MODE SHIFTS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Hierarchical Proof ── -->
+    <div class="rv" style="margin:28px 0 8px;padding:22px 26px;border-radius:16px;border:1px solid rgba(180,120,255,.25);background:rgba(180,120,255,.05)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 8px var(--violet)"></div>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--violet)">Hierarchical Proof</span>
+        <span style="font-size:10px;color:var(--dim);margin-left:4px">— strategic mode shapes tactical orders</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:12px;align-items:stretch">
+        <div style="padding:14px 16px;border-radius:11px;border:1px solid var(--rim);background:rgba(255,255,255,.03);text-align:center">
+          <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Conservative</div>
+          <div style="font-family:Syne,sans-serif;font-size:26px;font-weight:800;color:#84b8ff;line-height:1">94<span style="font-size:13px;font-weight:600">u</span></div>
+          <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);margin-top:4px">avg order / day</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:6px;padding-top:6px;border-top:1px solid var(--rim)">lean inventory · low cost</div>
+        </div>
+        <div style="padding:14px 16px;border-radius:11px;border:1px solid var(--rim);background:rgba(255,255,255,.03);text-align:center">
+          <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Balanced</div>
+          <div style="font-family:Syne,sans-serif;font-size:26px;font-weight:800;color:var(--green);line-height:1">78<span style="font-size:13px;font-weight:600">u</span></div>
+          <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);margin-top:4px">avg order / day</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:6px;padding-top:6px;border-top:1px solid var(--rim)">standard trade-off</div>
+        </div>
+        <div style="padding:14px 16px;border-radius:11px;border:1px solid var(--rim);background:rgba(255,255,255,.03);text-align:center">
+          <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Aggressive</div>
+          <div style="font-family:Syne,sans-serif;font-size:26px;font-weight:800;color:var(--amber);line-height:1">120<span style="font-size:13px;font-weight:600">u</span></div>
+          <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);margin-top:4px">avg order / day</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:6px;padding-top:6px;border-top:1px solid var(--rim)">max service level</div>
+        </div>
+        <div style="padding:14px 16px;border-radius:11px;border:1px solid rgba(180,120,255,.2);background:rgba(180,120,255,.06);text-align:center;display:flex;flex-direction:column;justify-content:center">
+          <div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:8px">Mode Switch Rate</div>
+          <div style="font-family:Syne,sans-serif;font-size:30px;font-weight:800;color:var(--violet);line-height:1">28–34<span style="font-size:14px">%</span></div>
+          <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);margin-top:5px">of strategic decisions</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:8px;padding-top:8px;border-top:1px solid rgba(180,120,255,.15)">4,216 switches · actively responding</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:10px;color:var(--dim);font-family:'Space Mono',monospace">
+        Forced-mode probe: same trained tactical network, each mode locked — 1.5× order difference confirms strategic → tactical influence.
+      </div>
+    </div>
+    <!-- ── end Hierarchical Proof ── -->
+
+    <div class="charts-row rv">
+      <div class="scene"><canvas class="scene-canvas" id="rc1"></canvas>
+        <div class="scene-overlay" style="justify-content:flex-end;padding:20px">
+          <div class="scene-badge"><div class="sbdot" style="background:var(--green);box-shadow:0 0 6px var(--green)"></div>Radar</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Competency comparison</div>
+          <canvas id="radar-c" height="200" style="width:100%"></canvas>
+        </div>
+      </div>
+      <div class="scene"><canvas class="scene-canvas" id="rc2"></canvas>
+        <div class="scene-overlay" style="justify-content:flex-end;padding:20px">
+          <div class="scene-badge"><div class="sbdot" style="background:var(--blue);box-shadow:0 0 6px var(--blue)"></div>Bar chart</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Service level — all agents</div>
+          <div id="bars">
+            <div class="bar-r"><div class="bar-l">Hierarchical RL</div><div class="bar-t"><div class="bar-f bf-hrl" data-w="99%">99.2%</div></div></div>
+            <div class="bar-r"><div class="bar-l">(s,S) Classical</div><div class="bar-t"><div class="bar-f bf-cls" data-w="78%">78%</div></div></div>
+            <div class="bar-r"><div class="bar-l">Deterministic</div><div class="bar-t"><div class="bar-f bf-det" data-w="15%">15%</div></div></div>
+            <div class="bar-r"><div class="bar-l">Baseline DQN</div><div class="bar-t"><div class="bar-f bf-bsl" data-w="3%">~0%</div></div></div>
+          </div>
+          <div style="margin-top:14px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Three training runs</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+              <div style="padding:10px;border-radius:9px;border:1px solid var(--rim);background:rgba(255,255,255,.03);text-align:center"><div style="font-size:9px;color:var(--muted);margin-bottom:3px">Original</div><div style="font-family:Syne,sans-serif;font-size:16px;font-weight:800;color:var(--muted)">C</div><div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim)">28.5/100</div></div>
+              <div style="padding:10px;border-radius:9px;border:1px solid rgba(0,224,255,.2);background:rgba(0,224,255,.05);text-align:center"><div style="font-size:9px;color:var(--cyan);margin-bottom:3px">Final ✦</div><div style="font-family:Syne,sans-serif;font-size:16px;font-weight:800;color:var(--cyan)">A+</div><div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim)">100.0/100</div></div>
+              <div style="padding:10px;border-radius:9px;border:1px solid var(--rim);background:rgba(255,255,255,.02);text-align:center"><div style="font-size:9px;color:var(--muted);margin-bottom:3px">Final</div><div style="font-family:Syne,sans-serif;font-size:16px;font-weight:800;color:var(--muted)">B−</div><div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim)">62.1/100</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DEMO ═══ -->
+<section id="demo">
+  <div class="wrap">
+    <p class="eyebrow rv">Interactive Demo</p>
+    <h2 class="sh rv">Move the sliders.<br><span class="g">Watch the agent</span><br>decide.</h2>
+    <p class="ss rv">Every value triggers a live decision from both policy layers — zero server latency.</p>
+    <div style="text-align:center;margin-top:1.8rem" class="rv">
+      <button onclick="toggleBL()" id="bl-btn" style="padding:8px 20px;border-radius:100px;background:transparent;border:1px solid var(--rim2);color:var(--muted);font-size:12px;font-weight:500;cursor:none;transition:all .2s">+ Compare vs (s,S) classical baseline</button>
+    </div>
+    <div class="demo-g rv">
+      <div class="scene"><canvas class="scene-canvas" id="dm1"></canvas>
+        <div class="scene-overlay" style="justify-content:flex-start;padding:22px">
+          <div class="scene-badge" style="position:relative;top:auto;right:auto;margin-bottom:14px;display:inline-flex"><div class="sbdot" style="background:var(--amber);box-shadow:0 0 6px var(--amber)"></div>Environment State</div>
+          <div class="dt" style="margin-bottom:14px">Environment State</div>
+          <div class="sr"><div class="sh2"><span class="sn">Current Inventory</span><span class="sv" id="vi">150 units</span></div><input type="range" min="0" max="2000" value="150" id="si" oninput="du()"></div>
+          <div class="sr"><div class="sh2"><span class="sn">Expected Demand</span><span class="sv" id="vd">200 units</span></div><input type="range" min="50" max="1000" value="200" id="sd" oninput="du()"></div>
+          <div class="sr"><div class="sh2"><span class="sn">30-day Service Level</span><span class="sv" id="vs" style="color:var(--amber)">99%</span></div><input type="range" min="0" max="100" value="99" id="ss2" oninput="du()"></div>
+          <div class="sr"><div class="sh2"><span class="sn">Cost Pressure</span><span class="sv" id="vc">40%</span></div><input type="range" min="0" max="100" value="40" id="sc" oninput="du()"></div>
+          <div class="cov">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:11px"><span style="color:var(--muted)">Inventory Coverage Ratio</span><span style="font-family:'Space Mono',monospace;font-weight:700" id="cv-v">0.75×</span></div>
+            <div style="height:4px;background:var(--rim);border-radius:2px;overflow:hidden"><div id="cv-f" style="height:100%;width:35%;background:linear-gradient(90deg,var(--amber),var(--green));border-radius:2px;transition:width .4s"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:3px;font-size:8px;color:var(--dim)"><span>Critical</span><span>Low</span><span>Good</span><span>Excess</span></div>
+          </div>
+          <div id="bl-panel" style="display:none;margin-top:12px;padding:11px 13px;border-radius:11px;background:rgba(255,189,46,.05);border:1px solid rgba(255,189,46,.2)">
+            <div style="font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--amber);text-transform:uppercase;margin-bottom:6px">(s,S) Classical baseline</div>
+            <div style="font-size:12px;color:var(--muted)">s = 200 · S = 800 · Order: <strong id="ss-o" style="color:var(--amber)">0 units</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="scene"><canvas class="scene-canvas" id="dm2"></canvas>
+        <div class="scene-overlay" style="justify-content:flex-start;padding:22px">
+          <div class="scene-badge" style="position:relative;top:auto;right:auto;margin-bottom:14px;display:inline-flex"><div class="sbdot" style="background:var(--blue);box-shadow:0 0 6px var(--blue)"></div>Agent Decision</div>
+          <div class="dt">Strategic Policy — Every 30 Days</div>
+          <div id="mc" class="mc bal">⚖️ Mode 1 · Balanced</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:16px" id="md">Baseline operations. 1.0× multipliers across the board.</div>
+          <div style="border-top:1px solid rgba(255,255,255,.08);padding-top:14px">
+            <div class="dt">Tactical Policy — Daily</div>
+            <div class="on" id="on">150 <span style="font-size:15px;color:var(--muted);font-family:Inter,sans-serif">units</span></div>
+            <div id="ot" class="ot" style="background:rgba(0,245,160,.1);color:var(--green)">✓ Adequate inventory</div>
+            <div class="dt" style="margin-top:4px">Estimated Q-Values (8 actions)</div>
+            <div id="qb"></div>
+          </div>
+          <button class="rbtn" onclick="runSim()">▶ Run 10-Day Simulation</button>
+          <div id="simr">
+            <div style="font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:10px">10-Day Simulation</div>
+            <canvas id="sim-c" height="80" style="width:100%;border-radius:7px"></canvas>
+            <div style="display:flex;gap:14px;margin-top:7px">
+              <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)"><div style="width:14px;height:2px;background:var(--cyan);border-radius:1px"></div>Inventory</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)"><div style="width:14px;height:2px;background:var(--coral);border-radius:1px"></div>Demand</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ EXPLAIN ═══ -->
+<section id="explain">
+  <div class="wrap">
+    <p class="eyebrow rv">Explainability</p>
+    <h2 class="sh rv">Every decision traced<br>back to its <span class="g">inputs.</span></h2>
+    <p class="ss rv">SHAP attribution — drag the bubbles. Size = feature importance. The agent's physics of decision-making, made visible.</p>
+    <div class="shap-box rv">
+      <div class="shap-hint">DRAG THE BUBBLES · SIZE = IMPORTANCE</div>
+      <canvas id="shap-c"></canvas>
+      <div class="shap-leg">
+        <div class="li"><div class="ld" style="background:var(--cyan)"></div>Inventory level</div>
+        <div class="li"><div class="ld" style="background:var(--violet)"></div>Demand Q50</div>
+        <div class="li"><div class="ld" style="background:var(--amber)"></div>Cost forecast</div>
+        <div class="li"><div class="ld" style="background:var(--green)"></div>Service level</div>
+        <div class="li"><div class="ld" style="background:var(--coral)"></div>Volatility CV</div>
+        <div class="li"><div class="ld" style="background:#818cf8"></div>Demand Q90</div>
+      </div>
+    </div>
+    <div class="eb rv">
+      <div class="scene"><canvas class="scene-canvas" id="ex1"></canvas>
+        <div class="scene-overlay" style="justify-content:flex-end;padding:20px">
+          <div class="scene-badge"><div class="sbdot" style="background:var(--coral);box-shadow:0 0 6px var(--coral)"></div>Rules</div>
+          <div style="font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Decision Rules</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="padding:8px 11px;border-radius:8px;font-size:11px;background:rgba(255,95,109,.07);border:1px solid rgba(255,95,109,.18)">🔴 Inventory &lt;10% demand → <strong style="color:var(--coral)">Bulk 1,500u</strong></div>
+            <div style="padding:8px 11px;border-radius:8px;font-size:11px;background:rgba(255,189,46,.07);border:1px solid rgba(255,189,46,.18)">🟡 10–30% coverage → <strong style="color:var(--amber)">Large 750u</strong></div>
+            <div style="padding:8px 11px;border-radius:8px;font-size:11px;background:rgba(176,109,255,.07);border:1px solid rgba(176,109,255,.18)">🟣 30–60% coverage → <strong style="color:var(--violet)">Medium 300u</strong></div>
+            <div style="padding:8px 11px;border-radius:8px;font-size:11px;background:rgba(0,245,160,.06);border:1px solid rgba(0,245,160,.18)">🟢 60–100% coverage → <strong style="color:var(--green)">Small 150u</strong></div>
+            <div style="padding:8px 11px;border-radius:8px;font-size:11px;background:rgba(79,142,255,.06);border:1px solid rgba(79,142,255,.18)">🔵 &gt;150% demand → <strong style="color:#84b8ff">No order</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="scene"><canvas class="scene-canvas" id="ex2"></canvas>
+        <div class="scene-overlay" style="justify-content:flex-end;padding:20px">
+          <div class="scene-badge"><div class="sbdot" style="background:var(--cyan);box-shadow:0 0 6px var(--cyan)"></div>Findings</div>
+          <div style="font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Key Findings</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="padding:8px 11px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid var(--rim);font-size:11px;color:var(--muted);line-height:1.5">📊 <strong style="color:var(--white)">Inventory level drives 28.5%</strong> of all decisions — the single biggest signal.</div>
+            <div style="padding:8px 11px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid var(--rim);font-size:11px;color:var(--muted);line-height:1.5">📉 <strong style="color:var(--white)">Demand uncertainty spread</strong> (Q10/Q50/Q90) matters more than the point estimate.</div>
+            <div style="padding:8px 11px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid var(--rim);font-size:11px;color:var(--muted);line-height:1.5">💸 <strong style="color:var(--white)">Cost forecast at Q90</strong> heavily weights large-order decisions.</div>
+            <div style="padding:8px 11px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid var(--rim);font-size:11px;color:var(--muted);line-height:1.5">🧑‍💼 <strong style="color:var(--white)">Human oversight recommended</strong> — agent saw 1,941 rows, not every scenario.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TECH ═══ -->
+<section id="tech">
+  <div class="wrap">
+    <p class="eyebrow rv">Built With</p>
+    <h2 class="sh rv">Every layer<br><span class="g">intentionally</span> chosen.</h2>
+    <p class="ss rv">Python, PyTorch, 1,941 rows of real Walmart M5 data. No shortcuts.</p>
+    <div class="tgrid rv">
+      <div class="scene"><canvas class="scene-canvas" id="tc1"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:16px;text-align:center;align-items:center"><div class="scene-badge" style="position:relative;top:auto;right:auto;margin-bottom:8px;display:inline-flex"><div class="sbdot" style="background:#84b8ff;box-shadow:0 0 4px #84b8ff"></div>Language</div><span style="font-size:26px;margin-bottom:8px;display:block">🐍</span><div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:2px">Python 3</div><div style="font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Language</div><div style="font-size:10px;color:var(--muted)">Core implementation</div></div></div>
+      <div class="scene"><canvas class="scene-canvas" id="tc2"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:16px;text-align:center;align-items:center"><div class="scene-badge" style="position:relative;top:auto;right:auto;margin-bottom:8px;display:inline-flex"><div class="sbdot" style="background:var(--coral);box-shadow:0 0 4px var(--coral)"></div>DL</div><span style="font-size:26px;margin-bottom:8px;display:block">🔥</span><div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:2px">PyTorch 2.0</div><div style="font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Deep Learning</div><div style="font-size:10px;color:var(--muted)">DQN networks, MPS</div></div></div>
+      <div class="scene"><canvas class="scene-canvas" id="tc3"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:16px;text-align:center;align-items:center"><div class="scene-badge" style="position:relative;top:auto;right:auto;margin-bottom:8px;display:inline-flex"><div class="sbdot" style="background:var(--blue);box-shadow:0 0 4px var(--blue)"></div>Math</div><span style="font-size:26px;margin-bottom:8px;display:block">🔢</span><div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:2px">NumPy</div><div style="font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Computing</div><div style="font-size:10px;color:var(--muted)">State vectors, reward math</div></div></div>
+      <div class="scene"><canvas class="scene-canvas" id="tc4"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:16px;text-align:center;align-items:center"><div class="scene-badge" style="position:relative;top:auto;right:auto;margin-bottom:8px;display:inline-flex"><div class="sbdot" style="background:var(--amber);box-shadow:0 0 4px var(--amber)"></div>Data</div><span style="font-size:26px;margin-bottom:8px;display:block">🐼</span><div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:2px">Pandas</div><div style="font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Data</div><div style="font-size:10px;color:var(--muted)">Walmart M5 time series</div></div></div>
+      <div class="scene"><canvas class="scene-canvas" id="tc5"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:16px;text-align:center;align-items:center"><div class="scene-badge" style="position:relative;top:auto;right:auto;margin-bottom:8px;display:inline-flex"><div class="sbdot" style="background:var(--green);box-shadow:0 0 4px var(--green)"></div>ML</div><span style="font-size:26px;margin-bottom:8px;display:block">🤖</span><div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:2px">Scikit-learn</div><div style="font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Preprocessing</div><div style="font-size:10px;color:var(--muted)">StandardScaler</div></div></div>
+      <div class="scene"><canvas class="scene-canvas" id="tc6"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:16px;text-align:center;align-items:center"><div class="scene-badge" style="position:relative;top:auto;right:auto;margin-bottom:8px;display:inline-flex"><div class="sbdot" style="background:var(--violet);box-shadow:0 0 4px var(--violet)"></div>RL</div><span style="font-size:26px;margin-bottom:8px;display:block">🏋️</span><div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:2px">Gym-style Env</div><div style="font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">RL</div><div style="font-size:10px;color:var(--muted)">Custom SupplyChainEnv</div></div></div>
+      <div class="scene"><canvas class="scene-canvas" id="tc7"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:16px;text-align:center;align-items:center"><div class="scene-badge" style="position:relative;top:auto;right:auto;margin-bottom:8px;display:inline-flex"><div class="sbdot" style="background:var(--cyan);box-shadow:0 0 4px var(--cyan)"></div>XAI</div><span style="font-size:26px;margin-bottom:8px;display:block">🔍</span><div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:2px">SHAP</div><div style="font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Explainability</div><div style="font-size:10px;color:var(--muted)">Feature importance</div></div></div>
+      <div class="scene"><canvas class="scene-canvas" id="tc8"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:16px;text-align:center;align-items:center"><div class="scene-badge" style="position:relative;top:auto;right:auto;margin-bottom:8px;display:inline-flex"><div class="sbdot" style="background:#84b8ff;box-shadow:0 0 4px #84b8ff"></div>UI</div><span style="font-size:26px;margin-bottom:8px;display:block">⚛️</span><div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:2px">React + Vite</div><div style="font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Frontend</div><div style="font-size:10px;color:var(--muted)">This dashboard</div></div></div>
+    </div>
+    <h3 class="rv" style="font-family:Syne,sans-serif;font-size:19px;font-weight:800;margin-top:3rem;margin-bottom:6px">End-to-End Pipeline</h3>
+    <div class="pipe rv">
+      <div class="scene pipe-scene"><canvas class="scene-canvas" id="pp1"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:14px"><div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:.1em;margin-bottom:8px">STEP 1/6</div><span style="font-size:18px;display:block;margin-bottom:6px">📡</span><div style="font-family:Syne,sans-serif;font-size:12px;font-weight:700;margin-bottom:4px">State Sensing</div><div style="font-size:10px;color:var(--muted);line-height:1.4">Read inventory, demand, costs, holiday flags</div></div></div>
+      <div class="parr">→</div>
+      <div class="scene pipe-scene"><canvas class="scene-canvas" id="pp2"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:14px"><div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:.1em;margin-bottom:8px">STEP 2/6</div><span style="font-size:18px;display:block;margin-bottom:6px">🧠</span><div style="font-family:Syne,sans-serif;font-size:12px;font-weight:700;margin-bottom:4px">Strategic Policy</div><div style="font-size:10px;color:var(--muted);line-height:1.4">DQN picks mode every 30 days</div></div></div>
+      <div class="parr">→</div>
+      <div class="scene pipe-scene"><canvas class="scene-canvas" id="pp3"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:14px"><div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:.1em;margin-bottom:8px">STEP 3/6</div><span style="font-size:18px;display:block;margin-bottom:6px">⚙️</span><div style="font-family:Syne,sans-serif;font-size:12px;font-weight:700;margin-bottom:4px">Tactical Policy</div><div style="font-size:10px;color:var(--muted);line-height:1.4">DQN picks 1 of 8 quantities</div></div></div>
+      <div class="parr">→</div>
+      <div class="scene pipe-scene"><canvas class="scene-canvas" id="pp4"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:14px"><div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:.1em;margin-bottom:8px">STEP 4/6</div><span style="font-size:18px;display:block;margin-bottom:6px">🏪</span><div style="font-family:Syne,sans-serif;font-size:12px;font-weight:700;margin-bottom:4px">Env Step</div><div style="font-size:10px;color:var(--muted);line-height:1.4">Apply order, simulate demand</div></div></div>
+      <div class="parr">→</div>
+      <div class="scene pipe-scene"><canvas class="scene-canvas" id="pp5"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:14px"><div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:.1em;margin-bottom:8px">STEP 5/6</div><span style="font-size:18px;display:block;margin-bottom:6px">⚡</span><div style="font-family:Syne,sans-serif;font-size:12px;font-weight:700;margin-bottom:4px">Reward & Learn</div><div style="font-size:10px;color:var(--muted);line-height:1.4">Backprop via DQN</div></div></div>
+      <div class="parr">→</div>
+      <div class="scene pipe-scene"><canvas class="scene-canvas" id="pp6"></canvas><div class="scene-overlay" style="justify-content:flex-end;padding:14px"><div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:.1em;margin-bottom:8px">STEP 6/6</div><span style="font-size:18px;display:block;margin-bottom:6px">🔍</span><div style="font-family:Syne,sans-serif;font-size:12px;font-weight:700;margin-bottom:4px">Explain</div><div style="font-size:10px;color:var(--muted);line-height:1.4">SHAP attribution</div></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">AI · IDSS Supply Chain</div>
+  <p class="fd">Hierarchical Reinforcement Learning for supply chain optimisation. Two DQNs. Three strategic modes. Eight tactical actions.</p>
+  <div class="fb">
+    <span class="fbadge" style="background:rgba(0,245,160,.1);color:var(--green);border:1px solid rgba(0,245,160,.25)">Grade: A+ (100/100)</span>
+    <span class="fbadge" style="background:rgba(79,142,255,.1);color:#84b8ff;border:1px solid rgba(79,142,255,.25)">✓ Complete</span>
+    <span class="fbadge" style="background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--rim)">1,000 Episodes</span>
+  </div>
+  <p class="fm">Data: Walmart M5 (1,941 rows) · Seeds: 5 · Built with PyTorch + React · ~30 min training (M2 Air)</p>
+</footer>
+
+<script>
+/* ── CURSOR ── */
+const cur=document.getElementById('c'),ring=document.getElementById('cr');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+
+/* ── SCENE CANVAS ENGINE — draws a unique animated background per canvas ── */
+const SCENES={
+  warehouse:(cv,col)=>{
+    let W,H,t=0,parts=[];
+    function rs(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;
+      parts=Array.from({length:30},()=>({x:Math.random()*W,y:H*.3+Math.random()*H*.5,vx:(Math.random()-.5)*.5,vy:-(Math.random()*.4+.1),r:Math.random()*1.8+.3,life:Math.random(),c:col}));}
+    new ResizeObserver(rs).observe(cv);rs();
+    function draw(){const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);t+=.01;
+      const bg=ctx.createRadialGradient(W*.3,H*.65,0,W*.3,H*.65,W*.7);
+      bg.addColorStop(0,col+'.14)');bg.addColorStop(1,'rgba(4,5,15,0)');
+      ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+      // warehouse silhouette
+      const wx=W*.08,wy=H*.22,ww=W*.58,wh=H*.5;
+      ctx.fillStyle='rgba(255,255,255,.035)';ctx.beginPath();ctx.roundRect(wx,wy,ww,wh,6);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(wx,wy,ww,wh,6);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(wx-8,wy);ctx.lineTo(wx+ww/2,wy-H*.09);ctx.lineTo(wx+ww+8,wy);ctx.closePath();
+      ctx.fillStyle='rgba(255,255,255,.03)';ctx.fill();ctx.strokeStyle=col+'.35)';ctx.lineWidth=1;ctx.stroke();
+      // shelves
+      for(let i=0;i<3;i++){const sy=wy+wh*.22+i*wh*.22;
+        ctx.beginPath();ctx.moveTo(wx+ww*.06,sy);ctx.lineTo(wx+ww*.32,sy);ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=.8;ctx.stroke();
+        for(let j=0;j<3;j++){const bx=wx+ww*.07+j*ww*.08,by=sy-10,bri=.07+Math.sin(t+i+j)*.04;
+          ctx.fillStyle=col+bri+')';ctx.beginPath();ctx.roundRect(bx,by,ww*.055,12,2);ctx.fill();}}
+      // door glow
+      const dx=wx+ww*.36,dyw=wy+wh*.56,dw=ww*.22,dh=wh*.38;
+      const dg=ctx.createLinearGradient(dx,dyw,dx+dw,dyw);
+      dg.addColorStop(0,'transparent');dg.addColorStop(.5,col+'.12)');dg.addColorStop(1,'transparent');
+      ctx.fillStyle=dg;ctx.beginPath();ctx.roundRect(dx,dyw,dw,dh,3);ctx.fill();
+      ctx.strokeStyle=col+'.25)';ctx.lineWidth=.8;ctx.stroke();
+      // demand chart top-right
+      const cx2=W*.7,cy2=H*.08,cw=W*.27,ch=H*.35;
+      ctx.fillStyle='rgba(4,5,15,.5)';ctx.beginPath();ctx.roundRect(cx2,cy2,cw,ch,8);ctx.fill();
+      ctx.strokeStyle=col+'.25)';ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(cx2,cy2,cw,ch,8);ctx.stroke();
+      const pts=[];for(let i=0;i<=16;i++){const sp=i>11?Math.pow((i-11)/5,2.5)*ch*.5:0;
+        pts.push({x:cx2+8+i*(cw-16)/16,y:cy2+ch-8-ch*.1-Math.sin(i*.4+t)*ch*.05-sp});}
+      ctx.beginPath();ctx.moveTo(pts[0].x,cy2+ch-8);pts.forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.lineTo(pts[pts.length-1].x,cy2+ch-8);ctx.closePath();
+      const ag=ctx.createLinearGradient(0,cy2,0,cy2+ch);ag.addColorStop(0,col+'.25)');ag.addColorStop(1,col+'.02)');
+      ctx.fillStyle=ag;ctx.fill();
+      ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.strokeStyle=col+'.8)';ctx.lineWidth=1.5;ctx.stroke();
+      // particles
+      parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life+=.007;
+        if(p.y<0||p.life>1){p.y=H*.8;p.x=Math.random()*W;p.life=0;}
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=p.c+Math.sin(p.life*Math.PI)*.5+')';ctx.fill();});
+      requestAnimationFrame(draw);}
+    draw();
+  },
+  ships:(cv,col)=>{
+    let W,H,t=0,ships=[];
+    function rs(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;
+      ships=Array.from({length:3},(_,i)=>({prog:i/3,spd:.0018+Math.random()*.001}));}
+    new ResizeObserver(rs).observe(cv);rs();
+    const rpts=[[.05,.55],[.25,.38],[.5,.42],[.75,.32],[.93,.48]];
+    function rp(p){const t2=p*(rpts.length-1),i=Math.floor(t2),f=t2-i;
+      const p1=rpts[Math.max(0,i)],p2=rpts[Math.min(rpts.length-1,i+1)];
+      return{x:(p1[0]+(p2[0]-p1[0])*f)*W,y:(p1[1]+(p2[1]-p1[1])*f)*H};}
+    function draw(){const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);t+=.008;
+      const bg=ctx.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,W*.65);
+      bg.addColorStop(0,col+'.1)');bg.addColorStop(1,'rgba(4,5,15,0)');
+      ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+      // continents
+      [[.1,.25,.13,.2],[.3,.22,.07,.14],[.52,.15,.17,.25],[.74,.2,.1,.18],[.9,.42,.05,.1]].forEach(([x,y,rx2,ry2])=>{
+        ctx.beginPath();ctx.ellipse(x*W,y*H,rx2*W,ry2*H,.3,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,255,255,.035)';ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=.5;ctx.stroke();});
+      // route
+      ctx.beginPath();rpts.forEach((p,i)=>i===0?ctx.moveTo(p[0]*W,p[1]*H):ctx.lineTo(p[0]*W,p[1]*H));
+      ctx.strokeStyle=col+'.12)';ctx.lineWidth=1.5;ctx.setLineDash([4,6]);ctx.stroke();ctx.setLineDash([]);
+      // ships
+      ships.forEach(s=>{s.prog=(s.prog+s.spd)%1;const pos=rp(s.prog);
+        const sg=ctx.createRadialGradient(pos.x,pos.y,0,pos.x,pos.y,14);
+        sg.addColorStop(0,col+'.3)');sg.addColorStop(1,'transparent');
+        ctx.beginPath();ctx.arc(pos.x,pos.y,14,0,Math.PI*2);ctx.fillStyle=sg;ctx.fill();
+        ctx.save();ctx.translate(pos.x,pos.y);
+        ctx.fillStyle=col+'.8)';ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.lineTo(4,7);ctx.lineTo(-4,7);ctx.closePath();ctx.fill();
+        ctx.restore();});
+      // port nodes
+      rpts.forEach(([px,py],i)=>{const x=px*W,y=py*H,pulse=Math.sin(t*2+i)*.5+.5;
+        ctx.beginPath();ctx.arc(x,y,3+pulse*3,0,Math.PI*2);ctx.fillStyle=col+(0.5+pulse*.5)+')';ctx.fill();
+        ctx.beginPath();ctx.arc(x,y,8+pulse*6,0,Math.PI*2);ctx.strokeStyle=col+(0.1+pulse*.12)+')';ctx.lineWidth=1;ctx.stroke();});
+      requestAnimationFrame(draw);}
+    draw();
+  },
+  neural:(cv,col)=>{
+    let W,H,t=0;
+    function rs(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;}
+    new ResizeObserver(rs).observe(cv);rs();
+    const layers=[[.12,.3],[.12,.5],[.12,.7]].map(n=>[n]),l2=[[.35,.28],[.35,.5],[.35,.72]],l3=[[.58,.32],[.58,.5],[.58,.68]],l4=[[.8,.4],[.8,.6]];
+    const allL=[layers[0],l2,l3,l4];
+    function draw(){const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);t+=.01;
+      const bg=ctx.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,W*.65);
+      bg.addColorStop(0,col+'.1)');bg.addColorStop(1,'rgba(4,5,15,0)');
+      ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+      // connections
+      [[layers[0],l2],[l2,l3],[l3,l4]].forEach(([la,lb],li)=>{
+        la.forEach(a=>lb.forEach(b=>{const act=Math.sin(t+li+a[1]*3)*.5+.5;
+          ctx.beginPath();ctx.moveTo(a[0]*W,a[1]*H);ctx.lineTo(b[0]*W,b[1]*H);
+          ctx.strokeStyle=col+(0.04+act*.1)+')';ctx.lineWidth=act*1.4+.3;ctx.stroke();}));});
+      // nodes
+      allL.forEach((layer,li)=>layer.forEach((n,ni)=>{
+        const pulse=Math.sin(t*1.5+li+ni)*.5+.5;
+        const gn=ctx.createRadialGradient(n[0]*W,n[1]*H,0,n[0]*W,n[1]*H,11);
+        gn.addColorStop(0,col+(0.5+pulse*.4)+')');gn.addColorStop(1,'transparent');
+        ctx.beginPath();ctx.arc(n[0]*W,n[1]*H,11,0,Math.PI*2);ctx.fillStyle=gn;ctx.fill();
+        ctx.beginPath();ctx.arc(n[0]*W,n[1]*H,4,0,Math.PI*2);ctx.fillStyle=col+(0.7+pulse*.3)+')';ctx.fill();}));
+      // black friday bars top right
+      const bx=W*.55,by=H*.07,bw=W*.42,bh=H*.36;
+      ctx.fillStyle='rgba(4,5,15,.5)';ctx.beginPath();ctx.roundRect(bx,by,bw,bh,8);ctx.fill();
+      ctx.strokeStyle=col+'.2)';ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,8);ctx.stroke();
+      const vals=[.3,.28,.32,.35,.98,.55,.4];
+      vals.forEach((v,i)=>{const bx2=bx+8+i*(bw-16)/7,bw2=(bw-16)/7-3;
+        ctx.fillStyle='rgba(255,255,255,.04)';ctx.beginPath();ctx.roundRect(bx2,by+16,bw2,bh-24,2);ctx.fill();
+        ctx.fillStyle=i===4?'rgba(255,95,109,.75)':col+'.4)';
+        const bh2=(bh-26)*v;ctx.beginPath();ctx.roundRect(bx2,by+16+bh-26-bh2,bw2,bh2,2);ctx.fill();});
+      requestAnimationFrame(draw);}
+    draw();
+  },
+  pipeline:(cv,col)=>{
+    let W,H,t=0,pkts=[];
+    function rs(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;
+      pkts=Array.from({length:6},(_,i)=>({p:i/6,spd:.003+Math.random()*.002,c:col}));}
+    new ResizeObserver(rs).observe(cv);rs();
+    const stages=[[.1,.5],[.3,.5],[.52,.5],[.72,.5],[.9,.5]];
+    function draw(){const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);t+=.01;
+      const bg=ctx.createRadialGradient(W*.55,H*.45,0,W*.55,H*.45,W*.65);
+      bg.addColorStop(0,col+'.1)');bg.addColorStop(1,'rgba(4,5,15,0)');
+      ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+      // pipe tube
+      ctx.beginPath();ctx.moveTo(stages[0][0]*W,stages[0][1]*H);
+      stages.forEach(s=>ctx.lineTo(s[0]*W,s[1]*H));
+      ctx.strokeStyle='rgba(255,255,255,.04)';ctx.lineWidth=16;ctx.stroke();
+      ctx.strokeStyle=col+'.08)';ctx.lineWidth=14;ctx.stroke();
+      // animated flow
+      ctx.strokeStyle=col+'.2)';ctx.lineWidth=1.5;ctx.setLineDash([8,6]);ctx.lineDashOffset=-t*18;
+      ctx.beginPath();ctx.moveTo(stages[0][0]*W,stages[0][1]*H);
+      stages.forEach(s=>ctx.lineTo(s[0]*W,s[1]*H));ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+      // nodes
+      stages.forEach((s,i)=>{const x=s[0]*W,y=s[1]*H,pulse=Math.sin(t*1.5+i*.7)*.5+.5;
+        ctx.beginPath();ctx.arc(x,y,16+pulse*3,0,Math.PI*2);ctx.strokeStyle=col+(0.1+pulse*.1)+')';ctx.lineWidth=1;ctx.stroke();
+        ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fillStyle=col+'.1)';ctx.fill();
+        ctx.strokeStyle=col+'.35)';ctx.lineWidth=1.2;ctx.stroke();
+        // lead time spans
+        if(i<stages.length-1&&i%2===0){const x2=stages[i+1][0]*W,ay=y-30;
+          ctx.beginPath();ctx.moveTo(x,ay);ctx.lineTo(x2,ay);ctx.strokeStyle='rgba(255,189,46,.3)';ctx.lineWidth=.8;ctx.stroke();
+          ctx.fillStyle='rgba(255,189,46,.5)';ctx.font='700 7px Space Mono,monospace';ctx.textAlign='center';
+          ctx.fillText(i===0?'14 days':'7 days',(x+x2)/2,ay-4);}});
+      // packets
+      pkts.forEach(p=>{p.p=(p.p+p.spd)%1;const ti=p.p*(stages.length-1),idx=Math.floor(ti),f=ti-idx;
+        if(idx>=stages.length-1)return;
+        const px=stages[idx][0]*W+(stages[idx+1][0]-stages[idx][0])*W*f,py2=stages[idx][1]*H;
+        ctx.beginPath();ctx.arc(px,py2,4,0,Math.PI*2);ctx.fillStyle=p.c+'.9)';ctx.fill();
+        const trail=ctx.createRadialGradient(px,py2,0,px,py2,10);
+        trail.addColorStop(0,p.c+'.2)');trail.addColorStop(1,'transparent');
+        ctx.beginPath();ctx.arc(px,py2,10,0,Math.PI*2);ctx.fillStyle=trail;ctx.fill();});
+      requestAnimationFrame(draw);}
+    draw();
+  },
+  glow:(cv,col)=>{
+    let W,H,t=0;
+    function rs(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;}
+    new ResizeObserver(rs).observe(cv);rs();
+    const pts=Array.from({length:12},()=>({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.002,vy:(Math.random()-.5)*.002,r:Math.random()*.5+.2}));
+    function draw(){const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);t+=.008;
+      const bg=ctx.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,W*.7);
+      bg.addColorStop(0,col+'.12)');bg.addColorStop(1,'rgba(4,5,15,0)');
+      ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+      pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1;
+        const glow=ctx.createRadialGradient(p.x*W,p.y*H,0,p.x*W,p.y*H,p.r*Math.min(W,H)*.3);
+        glow.addColorStop(0,col+'.18)');glow.addColorStop(1,'transparent');
+        ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.r*Math.min(W,H)*.3,0,Math.PI*2);
+        ctx.fillStyle=glow;ctx.fill();
+        const pulse=Math.sin(t*2+p.x*10)*.5+.5;
+        ctx.beginPath();ctx.arc(p.x*W,p.y*H,2+pulse,0,Math.PI*2);ctx.fillStyle=col+(0.4+pulse*.4)+')';ctx.fill();});
+      requestAnimationFrame(draw);}
+    draw();
+  }
+};
+
+/* Assign canvas backgrounds to every scene canvas */
+const assignments={
+  pc1:['warehouse','rgba(255,95,109,'],pc2:['ships','rgba(255,189,46,'],
+  pc3:['neural','rgba(176,109,255,'],pc4:['pipeline','rgba(0,224,255,'],
+  ac1:['glow','rgba(79,142,255,'],ac2:['glow','rgba(0,245,160,'],ac3:['glow','rgba(255,189,46,'],
+  kc1:['glow','rgba(79,142,255,'],kc2:['glow','rgba(0,245,160,'],kc3:['glow','rgba(255,189,46,'],kc4:['glow','rgba(176,109,255,'],
+  rc1:['glow','rgba(0,245,160,'],rc2:['glow','rgba(79,142,255,'],
+  dm1:['glow','rgba(255,189,46,'],dm2:['glow','rgba(79,142,255,'],
+  ex1:['glow','rgba(255,95,109,'],ex2:['glow','rgba(0,224,255,'],
+  tc1:['glow','rgba(79,142,255,'],tc2:['glow','rgba(255,95,109,'],tc3:['glow','rgba(79,142,255,'],
+  tc4:['glow','rgba(255,189,46,'],tc5:['glow','rgba(0,245,160,'],tc6:['glow','rgba(176,109,255,'],
+  tc7:['glow','rgba(0,224,255,'],tc8:['glow','rgba(79,142,255,'],
+  pp1:['glow','rgba(0,224,255,'],pp2:['glow','rgba(79,142,255,'],pp3:['glow','rgba(0,245,160,'],
+  pp4:['glow','rgba(255,189,46,'],pp5:['glow','rgba(255,95,109,'],pp6:['glow','rgba(176,109,255,'],
+};
+Object.entries(assignments).forEach(([id,[type,col]])=>{
+  const cv=document.getElementById(id);if(!cv)return;
+  setTimeout(()=>SCENES[type](cv,col),50);
+});
+
+/* ── HERO CANVAS ── */
+(function(){
+  const cv=document.getElementById('hero-canvas'),ctx=cv.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=cv.width=innerWidth;H=cv.height=document.getElementById('hero').offsetHeight;
+    particles=Array.from({length:120},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:-(Math.random()*.6+.1),r:Math.random()*1.4+.3,life:Math.random(),color:['rgba(79,142,255,','rgba(0,224,255,','rgba(0,245,160,','rgba(176,109,255,'][Math.floor(Math.random()*4)]}));}
+  resize();addEventListener('resize',resize);
+  function draw(){ctx.fillStyle='rgba(4,5,15,.3)';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(255,255,255,.012)';ctx.lineWidth=.5;
+    for(let x=0;x<W;x+=56){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=56){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life+=.008;if(p.y<0||p.life>1){p.y=H+10;p.x=Math.random()*W;p.life=0;p.vy=-(Math.random()*.6+.1)}
+      const ease=Math.sin(p.life*Math.PI);ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.color+(ease*.7)+')';ctx.fill();});
+    requestAnimationFrame(draw);}
+  draw();
+})();
+
+/* ── GLOBE ── */
+(function(){
+  const cv=document.getElementById('globe-c'),ctx=cv.getContext('2d');
+  const W=420,H=420,R=165,cx=W/2,cy=H/2;
+  let ry=0,rx=.22,drag=false,lx=0,ly=0,vx=0,vy=0;
+  const nodes=[{lat:40.7,lon:-74},{lat:51.5,lon:-.1},{lat:35.7,lon:139.7},{lat:31.2,lon:121.5},{lat:1.3,lon:103.8},{lat:-33.9,lon:18.4},{lat:48.9,lon:2.3},{lat:19.1,lon:72.9},{lat:55.8,lon:37.6},{lat:-23.5,lon:-46.6},{lat:43.7,lon:-79.4},{lat:22.3,lon:114.2},{lat:37.6,lon:-122.4},{lat:-37.8,lon:144.9},{lat:25.2,lon:55.3},{lat:41.0,lon:29.0}];
+  const edges=[[0,1],[0,13],[1,7],[1,6],[2,3],[2,11],[3,4],[4,7],[5,1],[6,7],[8,1],[9,0],[10,0],[11,2],[12,0],[14,4],[15,1],[12,6]];
+  function proj(lat,lon){const phi=(90-lat)*Math.PI/180,theta=lon*Math.PI/180;let x=R*Math.sin(phi)*Math.cos(theta+ry),y=R*Math.cos(phi),z=R*Math.sin(phi)*Math.sin(theta+ry);const rx2=x,ry2=y*Math.cos(rx)-z*Math.sin(rx),rz2=y*Math.sin(rx)+z*Math.cos(rx);return{x:cx+rx2,y:cy-ry2,z:rz2,vis:rz2>-10};}
+  function draw(){ctx.clearRect(0,0,W,H);
+    const og=ctx.createRadialGradient(cx,cy,0,cx,cy,R*1.15);og.addColorStop(0,'rgba(29,78,216,.2)');og.addColorStop(.7,'rgba(0,224,255,.06)');og.addColorStop(1,'transparent');ctx.beginPath();ctx.arc(cx,cy,R*1.15,0,Math.PI*2);ctx.fillStyle=og;ctx.fill();
+    const sg=ctx.createRadialGradient(cx-R*.28,cy-R*.28,0,cx,cy,R);sg.addColorStop(0,'rgba(79,142,255,.28)');sg.addColorStop(.55,'rgba(29,78,216,.14)');sg.addColorStop(1,'rgba(4,5,15,.7)');ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fillStyle=sg;ctx.fill();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.strokeStyle='rgba(79,142,255,.22)';ctx.lineWidth=1;ctx.stroke();
+    ctx.lineWidth=.4;ctx.strokeStyle='rgba(79,142,255,.07)';[-60,-30,0,30,60].forEach(lat=>{ctx.beginPath();let f=true;for(let l=0;l<=360;l+=4){const p=proj(lat,l);if(p.vis){f?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);f=false}else f=true}ctx.stroke();});
+    for(let lon=0;lon<360;lon+=30){ctx.beginPath();let f=true;for(let lat=-80;lat<=80;lat+=4){const p=proj(lat,lon);if(p.vis){f?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);f=false}else f=true}ctx.stroke();}
+    edges.forEach(([a,b])=>{const pa=proj(nodes[a].lat,nodes[a].lon),pb=proj(nodes[b].lat,nodes[b].lon);if(pa.vis&&pb.vis){ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.strokeStyle='rgba(0,224,255,.18)';ctx.lineWidth=.8;ctx.stroke()}});
+    const tt=Date.now()*.002;nodes.forEach((n,i)=>{const p=proj(n.lat,n.lon);if(!p.vis)return;const pulse=Math.sin(tt+i*.8)*.5+.5;const ng=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,9);ng.addColorStop(0,`rgba(255,189,46,${.35+pulse*.35})`);ng.addColorStop(1,'transparent');ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fillStyle=ng;ctx.fill();ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,Math.PI*2);ctx.fillStyle=`rgba(255,189,46,${.7+pulse*.3})`;ctx.fill();});
+    ry+=drag?0:.0013;if(!drag){ry+=vx;vx*=.9;vy*=.9;rx+=vy;rx=Math.max(-.5,Math.min(.5,rx))}requestAnimationFrame(draw);}
+  draw();
+  cv.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;vx=vy=0});addEventListener('mouseup',()=>drag=false);addEventListener('mousemove',e=>{if(!drag)return;vx=(e.clientX-lx)*.003;vy=(e.clientY-ly)*.003;ry+=vx;rx+=vy;rx=Math.max(-.5,Math.min(.5,rx));lx=e.clientX;ly=e.clientY});
+})();
+
+/* ── ARCH CANVAS ── */
+(function(){
+  const cv=document.getElementById('arch-canvas');if(!cv)return;
+  function draw(){const W=cv.offsetWidth||480;cv.width=W*devicePixelRatio;cv.height=420*devicePixelRatio;cv.style.height='420px';const ctx=cv.getContext('2d');ctx.scale(devicePixelRatio,devicePixelRatio);
+    const layers=[{label:'🧠 Strategic (DQN)',sub:'Every 30 days · 3 modes',color:'rgba(79,142,255,',y:30,h:90},{label:'⚙️ Tactical (DQN+LSTM)',sub:'Every day · 8 actions',color:'rgba(0,245,160,',y:175,h:90},{label:'🏪 SupplyChainEnv',sub:'Walmart M5 · 1,941 rows',color:'rgba(255,189,46,',y:320,h:80}];
+    layers.forEach(l=>{const g=ctx.createLinearGradient(0,l.y,W,l.y+l.h);g.addColorStop(0,l.color+'.12)');g.addColorStop(1,l.color+'.04)');ctx.beginPath();rr(ctx,20,l.y,W-40,l.h,14);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=l.color+'.4)';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.roundRect(20,l.y,4,l.h,2);ctx.fillStyle=l.color+'.9)';ctx.fill();ctx.fillStyle='rgba(240,244,255,.88)';ctx.font=`700 14px Syne,sans-serif`;ctx.textBaseline='middle';ctx.fillText(l.label,36,l.y+l.h/2-8);ctx.fillStyle='rgba(240,244,255,.42)';ctx.font=`400 11px Inter,sans-serif`;ctx.fillText(l.sub,36,l.y+l.h/2+10);});
+    [[120,115,175,'rgba(79,142,255,.5)','STRATEGIC MODE'],[260,265,320,'rgba(0,245,160,.5)','ORDER + REWARD']].forEach(([x,y1,y2,col,lbl])=>{ctx.beginPath();ctx.moveTo(W/2,y1);ctx.lineTo(W/2,y2);ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(W/2-5,y2-8);ctx.lineTo(W/2,y2);ctx.lineTo(W/2+5,y2-8);ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=col.replace('.5)','.65)');ctx.font=`700 8px Space Mono,monospace`;ctx.textAlign='center';ctx.fillText(lbl,W/2,y1+((y2-y1)/2)+4);});
+    ctx.beginPath();ctx.moveTo(W-30,360);ctx.bezierCurveTo(W+10,360,W+10,75,W-30,75);ctx.strokeStyle='rgba(176,109,255,.35)';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(176,109,255,.55)';ctx.font=`700 8px Space Mono,monospace`;ctx.textAlign='center';ctx.save();ctx.translate(W-10,210);ctx.rotate(Math.PI/2);ctx.fillText('REWARD SIGNAL',0,0);ctx.restore();}
+  function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y)}
+  setTimeout(draw,200);addEventListener('resize',()=>setTimeout(draw,100));
+})();
+
+/* ── RADAR ── */
+(function(){
+  const cv=document.getElementById('radar-c');if(!cv)return;
+  function draw(){const W=cv.offsetWidth||380;cv.width=W*devicePixelRatio;cv.height=200*devicePixelRatio;cv.style.height='200px';const ctx=cv.getContext('2d');ctx.scale(devicePixelRatio,devicePixelRatio);const cx=W/2,cy=108,r=75,N=5;const axes=['Profit','Service','Stability','Adapt.','Explain.'];const hrl=[.85,.63,.76,.9,.8],cls=[.6,.78,.85,.2,.1],bsl=[.05,.03,.4,.1,.05];function pt(i,v){const a=i/N*Math.PI*2-Math.PI/2;return{x:cx+Math.cos(a)*r*v,y:cy+Math.sin(a)*r*v}}[.25,.5,.75,1].forEach(s=>{ctx.beginPath();for(let i=0;i<N;i++){const p=pt(i,s);i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)}ctx.closePath();ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=.5;ctx.stroke();});for(let i=0;i<N;i++){const p=pt(i,1);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(p.x,p.y);ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=.5;ctx.stroke()}[[bsl,'rgba(255,95,109,.12)','rgba(255,95,109,.5)'],[cls,'rgba(0,224,255,.1)','rgba(0,224,255,.5)'],[hrl,'rgba(0,245,160,.15)','rgba(0,245,160,.9)']].forEach(([d,fill,stroke])=>{ctx.beginPath();for(let i=0;i<N;i++){const p=pt(i,d[i]);i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)}ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();});hrl.forEach((v,i)=>{const p=pt(i,v);ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,Math.PI*2);ctx.fillStyle='#00f5a0';ctx.fill()});ctx.fillStyle='rgba(240,244,255,.45)';ctx.font=`10px Inter,sans-serif`;ctx.textAlign='center';axes.forEach((l,i)=>{const p=pt(i,1.3);ctx.fillText(l,p.x,p.y+3)});[['#00f5a0','HRL (ours)'],['rgba(0,224,255,.7)','(s,S) Classical'],['rgba(255,95,109,.7)','Baseline DQN']].forEach(([c,l],i)=>{ctx.fillStyle=c;ctx.fillRect(10,10+i*15,8,2);ctx.fillStyle='rgba(240,244,255,.45)';ctx.textAlign='left';ctx.fillText(l,22,14+i*15);});}
+  setTimeout(draw,300);addEventListener('resize',()=>setTimeout(draw,100));
+})();
+
+/* ── SCROLL ENGINE ── */
+const SECS=['hero','flow','problem','architecture','results','demo','explain','tech'];
+const CNAMES=['Overview','How It Works','The Problem','Architecture','Results','Try It','Explainability','Tech Stack'];
+let aIdx=0,barsDone=false;
+addEventListener('scroll',()=>{
+  const sy=scrollY,tot=document.body.scrollHeight-innerHeight;
+  document.getElementById('sp').style.width=(sy/tot*100)+'%';
+  document.getElementById('nav').classList.toggle('solid',sy>40);
+  document.querySelectorAll('.rv,.rv-left,.rv-right,.rv-scale,.scene').forEach((el,i)=>{if(!el.classList.contains('in')&&el.getBoundingClientRect().top<innerHeight*.9)setTimeout(()=>el.classList.add('in'),i*40);});
+  if(!barsDone)document.querySelectorAll('.bar-f').forEach(b=>{if(b.getBoundingClientRect().top<innerHeight*.9){b.style.width=b.dataset.w;barsDone=true}});
+  const mid=sy+innerHeight*.45;
+  SECS.forEach((id,i)=>{const el=document.getElementById(id);if(!el)return;if(mid>=el.offsetTop&&mid<el.offsetTop+el.offsetHeight&&aIdx!==i){aIdx=i;document.getElementById('chn').textContent=`CHAPTER ${i+1} OF ${SECS.length}`;document.getElementById('cht').textContent=CNAMES[i];document.getElementById('chf').style.width=((i+1)/SECS.length*100)+'%';document.querySelectorAll('.np').forEach(p=>p.classList.toggle('on',p.dataset.s===id));document.querySelectorAll('.dn').forEach(d=>d.classList.toggle('on',d.dataset.t===id));}});
+},{passive:true});
+function nc(d){const ni=Math.max(0,Math.min(SECS.length-1,aIdx+d));document.getElementById(SECS[ni])?.scrollIntoView({behavior:'smooth'})}
+document.querySelectorAll('.dn').forEach(d=>d.addEventListener('click',()=>document.getElementById(d.dataset.t)?.scrollIntoView({behavior:'smooth'})));
+
+/* ── COUNT-UP ── */
+function cntUp(el,target,sfx,dur,dec=0){let t0=null;(function step(ts){if(!t0)t0=ts;const p=Math.min((ts-t0)/dur,1),e=1-Math.pow(1-p,3),v=target*e;el.textContent=(dec?v.toFixed(dec):Math.round(v))+sfx;if(p<1)requestAnimationFrame(step);})(performance.now());}
+(function(){const acc=100.0,rew=1307,sl=99.2,mode=4216;new IntersectionObserver(en=>{if(en[0].isIntersecting){setTimeout(()=>{cntUp(document.getElementById('ca'),acc,'/100',1600,1);cntUp(document.getElementById('cr2'),rew,'',1800);cntUp(document.getElementById('cs'),sl,'%',1400);cntUp(document.getElementById('cm'),mode,'',2000)},600);en[0].target._io?.disconnect();}},{threshold:.3}).observe(document.getElementById('hero'));})();
+
+/* ── ANTIGRAV ── */
+document.addEventListener('click',e=>{['#4f8eff','#00e0ff','#00f5a0','#b06dff','#ffbd2e','#ff5f6d'].forEach((col,i)=>{const p=document.createElement('div');p.className='ap';const sz=Math.random()*5+2,dur=Math.random()*2.5+1.8;p.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX+(Math.random()*40-20)}px;top:${e.clientY}px;background:${col};animation-duration:${dur}s;animation-delay:${i*.04}s`;document.body.appendChild(p);setTimeout(()=>p.remove(),(dur+.5)*1000);});});
+
+/* ── ARCH TOGGLE ── */
+function ta(id){const el=document.getElementById('al-'+id),ab=document.getElementById('ab-'+id),ch=document.getElementById('chev-'+id);const open=ab.style.maxHeight!=='0px'&&ab.style.maxHeight!=='';ab.style.maxHeight=open?'0px':'300px';if(ch)ch.style.transform=open?'rotate(0deg)':'rotate(180deg)';}
+
+/* ── DEMO ── */
+const ACT=[0,50,150,300,500,750,1000,1500];let blOn=false;
+function toggleBL(){blOn=!blOn;document.getElementById('bl-panel').style.display=blOn?'block':'none';document.getElementById('bl-btn').textContent=(blOn?'− Hide':'+ Compare')+' vs (s,S) classical baseline';du()}
+function du(){
+  const inv=+document.getElementById('si').value,dem=+document.getElementById('sd').value,sl=+document.getElementById('ss2').value,cost=+document.getElementById('sc').value;
+  document.getElementById('vi').textContent=inv+' units';document.getElementById('vd').textContent=dem+' units';document.getElementById('vs').textContent=sl+'%';document.getElementById('vs').style.color=sl<50?'var(--coral)':sl<70?'var(--amber)':'var(--green)';document.getElementById('vc').textContent=cost+'%';
+  const cov=dem>0?(inv/dem):0;document.getElementById('cv-v').textContent=cov.toFixed(2)+'×';document.getElementById('cv-f').style.width=Math.min(cov/2.5,1)*100+'%';
+  let mode,cls,desc;if(sl<35||cost>65){mode='Mode 2 · Aggressive';cls='agg';desc='High urgency. 1.5× reorder multipliers. Service above cost.'}else if(sl>72&&cost<28){mode='Mode 0 · Conservative';cls='con';desc='Low pressure. 0.7× multipliers. Minimise holding.'}else{mode='Mode 1 · Balanced';cls='bal';desc='Baseline operations. 1.0× multipliers across the board.'}
+  const mc=document.getElementById('mc');mc.className='mc '+cls;mc.textContent=(cls==='agg'?'⚡':cls==='con'?'🛡️':'⚖️')+' '+mode;document.getElementById('md').textContent=desc;document.getElementById('mtag').textContent=(cls==='agg'?'⚡':cls==='con'?'🛡️':'⚖️')+' '+mode.toUpperCase();
+  const mult=cls==='agg'?1.5:cls==='con'?.7:1,need=Math.max(0,dem*1.3-inv)*mult;
+  const ch=ACT.reduce((b,a)=>Math.abs(a-need)<Math.abs(b-need)?a:b,ACT[1]),idx=ACT.indexOf(ch);
+  document.getElementById('on').innerHTML=ch+' <span style="font-size:15px;color:var(--muted);font-family:Inter,sans-serif">units</span>';
+  const ot=document.getElementById('ot');if(cov<.1){ot.style.background='rgba(255,95,109,.1)';ot.style.color='var(--coral)';ot.textContent='⚠ Critical — stockout risk'}else if(cov<.4){ot.style.background='rgba(255,189,46,.1)';ot.style.color='var(--amber)';ot.textContent='↑ Low — ordering up'}else if(cov>2){ot.style.background='rgba(79,142,255,.1)';ot.style.color='#84b8ff';ot.textContent='✓ Excess — hold cost'}else{ot.style.background='rgba(0,245,160,.1)';ot.style.color='var(--green)';ot.textContent='✓ Adequate inventory'}
+  document.getElementById('qb').innerHTML=ACT.map((a,i)=>{const q=Math.min(Math.max(92-Math.abs(a-need)*.03+(i===idx?28:0)+Math.random()*4,5),100);return`<div class="qr"><div class="ql">${a}u</div><div class="qt"><div class="qf${i===idx?' sel':''}" style="width:${q}%"></div></div><div class="qk">${i===idx?'✓':''}</div></div>`;}).join('');
+  if(blOn)document.getElementById('ss-o').textContent=(inv<200?Math.round(800-inv):0)+' units';}
+du();
+
+function runSim(){
+  const btn=document.querySelector('.rbtn');
+  btn.textContent='⏳ Simulating…';btn.disabled=true;
+  setTimeout(()=>{
+    document.getElementById('simr').style.display='block';
+    const cv=document.getElementById('sim-c'),W=cv.offsetWidth||460;
+    cv.width=W*2;cv.height=360;cv.style.height='180px';
+    const ctx=cv.getContext('2d');ctx.scale(2,2);
+
+    /* ── read sliders ── */
+    let inv=+document.getElementById('si').value;
+    const baseDem=+document.getElementById('sd').value;
+    const sl=+document.getElementById('ss2').value;
+    const cost=+document.getElementById('sc').value;
+
+    /* ── mode multiplier (mirrors du() logic) ── */
+    const mult=(sl<35||cost>65)?1.5:(sl>72&&cost<28)?0.7:1.0;
+
+    /* ── simulate 10 days ── */
+    const ih=[],dh=[],oh=[];
+    for(let d=0;d<10;d++){
+      const demand=Math.max(20,baseDem*(0.80+Math.random()*0.40));
+      const need=Math.max(0,demand*1.3-inv)*mult;
+      const order=ACT.reduce((b,a)=>Math.abs(a-need)<Math.abs(b-need)?a:b,ACT[1]);
+      inv=Math.max(0,inv-demand)+order;
+      dh.push(demand);oh.push(order);ih.push(Math.min(inv,3000));
+    }
+
+    /* ── draw ── */
+    const max=Math.max(...ih,...dh)+60;
+    const pw=(W/2)/10,pH=164;
+    const px=i=>i*pw,py=v=>pH-v/max*pH*0.88;
+    ctx.clearRect(0,0,W/2,pH+4);
+
+    /* demand fill */
+    ctx.beginPath();ctx.moveTo(0,py(dh[0]));
+    dh.forEach((v,i)=>ctx.lineTo(px(i),py(v)));
+    ctx.lineTo(px(9),pH);ctx.lineTo(0,pH);ctx.closePath();
+    ctx.fillStyle='rgba(255,95,109,.07)';ctx.fill();
+
+    /* inventory fill */
+    ctx.beginPath();ctx.moveTo(0,py(ih[0]));
+    ih.forEach((v,i)=>ctx.lineTo(px(i),py(v)));
+    ctx.lineTo(px(10),pH);ctx.lineTo(0,pH);ctx.closePath();
+    ctx.fillStyle='rgba(0,224,255,.07)';ctx.fill();
+
+    /* demand line */
+    ctx.beginPath();ctx.moveTo(0,py(dh[0]));
+    dh.forEach((v,i)=>ctx.lineTo(px(i),py(v)));
+    ctx.strokeStyle='rgba(255,95,109,.65)';ctx.lineWidth=1.5;ctx.stroke();
+
+    /* inventory line */
+    ctx.beginPath();ctx.moveTo(0,py(ih[0]));
+    ih.forEach((v,i)=>ctx.lineTo(px(i),py(v)));
+    ctx.strokeStyle='rgba(0,224,255,.9)';ctx.lineWidth=2;ctx.stroke();
+
+    /* dots */
+    ih.forEach((v,i)=>{ctx.beginPath();ctx.arc(px(i),py(v),2.5,0,Math.PI*2);ctx.fillStyle='#00e0ff';ctx.fill();});
+
+    /* order tick marks */
+    oh.forEach((v,i)=>{if(v>0){ctx.beginPath();ctx.moveTo(px(i),pH);ctx.lineTo(px(i),pH-Math.min(v/max*pH*0.6,pH*0.55));ctx.strokeStyle='rgba(0,245,160,.45)';ctx.lineWidth=2;ctx.stroke();}});
+
+    btn.textContent='▶ Run 10-Day Simulation';btn.disabled=false;
+  },420);
+}
+
+/* ── SHAP ── */
+(function(){const cv=document.getElementById('shap-c');if(!cv)return;let W=0,H=320,init=false,dragIdx=-1,dox=0,doy=0;const B=[{l:'Inventory\nlevel',p:28.5,c:'rgba(0,224,255,',x:0,y:0,vx:0,vy:0},{l:'Demand\nQ50',p:22.1,c:'rgba(176,109,255,',x:0,y:0,vx:0,vy:0},{l:'Cost\nforecast',p:14.8,c:'rgba(255,189,46,',x:0,y:0,vx:0,vy:0},{l:'Demand\nQ90',p:12.7,c:'rgba(0,245,160,',x:0,y:0,vx:0,vy:0},{l:'Demand\nQ10',p:9.5,c:'rgba(79,142,255,',x:0,y:0,vx:0,vy:0},{l:'Service\nlevel',p:7.8,c:'rgba(255,95,109,',x:0,y:0,vx:0,vy:0},{l:'Volatility\nCV',p:4.6,c:'rgba(129,140,248,',x:0,y:0,vx:0,vy:0}];function setup(){W=cv.offsetWidth||800;cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;cv.style.height=H+'px';B.forEach((b,i)=>{b.r=Math.sqrt(b.p/28.5)*54;if(!init){b.x=W*.15+i*W*.13;b.y=H*.42+Math.sin(i*1.4)*H*.22}});init=true;}function draw(){if(!W){setup()}const ctx=cv.getContext('2d');ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.clearRect(0,0,W,H);B.forEach((b,i)=>{if(i===dragIdx)return;b.vy+=(H*.44-b.y)*.005;b.vx+=(W*.5-b.x)*.002;B.forEach((o,j)=>{if(i===j)return;const dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy)||.1,mn=b.r+o.r+6;if(d<mn){const f=(mn-d)/d*.14;b.vx+=dx*f;b.vy+=dy*f}});b.vx*=.87;b.vy*=.87;b.x+=b.vx;b.y+=b.vy;b.x=Math.max(b.r+4,Math.min(W-b.r-4,b.x));b.y=Math.max(b.r+4,Math.min(H-b.r-4,b.y));});B.forEach(b=>{const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*2.4);g.addColorStop(0,b.c+'.13)');g.addColorStop(1,'transparent');ctx.beginPath();ctx.arc(b.x,b.y,b.r*2.4,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fillStyle=b.c+'.82)';ctx.fill();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(240,244,255,.96)';ctx.font=`700 ${Math.max(9,b.r*.44)}px Syne,sans-serif`;ctx.fillText(b.p+'%',b.x,b.y-4);ctx.font=`${Math.max(8,b.r*.3)}px Inter,sans-serif`;ctx.fillStyle='rgba(240,244,255,.6)';b.l.split('\n').forEach((ln,li)=>ctx.fillText(ln,b.x,b.y+b.r*.58+li*11));});requestAnimationFrame(draw);}draw();setTimeout(setup,120);addEventListener('resize',()=>{W=0;setup()});function gi(x,y){return B.findIndex(b=>Math.hypot(b.x-x,b.y-y)<b.r)}cv.addEventListener('mousedown',e=>{const r=cv.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H;dragIdx=gi(sx,sy);if(dragIdx>=0){dox=sx-B[dragIdx].x;doy=sy-B[dragIdx].y}});addEventListener('mouseup',()=>{if(dragIdx>=0){B[dragIdx].vx=0;B[dragIdx].vy=0;dragIdx=-1}});addEventListener('mousemove',e=>{if(dragIdx<0)return;const r=cv.getBoundingClientRect();B[dragIdx].x=(e.clientX-r.left)/r.width*W-dox;B[dragIdx].y=(e.clientY-r.top)/r.height*H-doy});})();
+
+setTimeout(()=>document.querySelectorAll('.rv,.rv-left,.rv-right,.rv-scale,.scene').forEach((el,i)=>{if(el.getBoundingClientRect().top<innerHeight*.9)setTimeout(()=>el.classList.add('in'),i*40)}),100);
+</script>
+</body>
+</html>

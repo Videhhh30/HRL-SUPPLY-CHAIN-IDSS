@@ -1,0 +1,8 @@
+{
+  "best_reward": 1385.6931623784785,
+  "service_level": 98.66576994705179,
+  "mode_shifts": 1484,
+  "grade": "B+",
+  "accuracy": 84.07,
+  "episodes_run": 200
+}

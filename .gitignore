@@ -1,0 +1,32 @@
+# Raw M5 dataset — too large for GitHub (431MB)
+data/m5/
+
+# Old model checkpoint directories — too large (1.4GB)
+models/
+
+# PyTorch weights everywhere EXCEPT the final best checkpoint
+*.pt
+!results/hierarchical_training/best/*.pt
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/

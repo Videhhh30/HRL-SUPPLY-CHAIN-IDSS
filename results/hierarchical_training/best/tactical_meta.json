@@ -1,0 +1,7 @@
+{
+  "epsilon": 0.05,
+  "steps_done": 393188,
+  "tactical_state_dim": 14,
+  "strategic_mode_dim": 3,
+  "action_dim": 8
+}

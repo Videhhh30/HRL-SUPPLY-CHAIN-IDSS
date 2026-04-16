@@ -1,0 +1,35 @@
+# ============================================================================
+# Decision Support System - Project Dependencies
+# ============================================================================
+# 
+# Install all dependencies:
+#   pip install -r requirements.txt
+#
+# IMPORTANT: SHAP requires NumPy ≤ 2.2. If you have NumPy 2.3+, you need to:
+#   pip install "numpy<2.3" --force-reinstall
+#   pip install shap
+#
+
+# Core Scientific Computing
+# Note: SHAP (explainability) requires NumPy ≤ 2.2
+numpy>=1.24.0,<2.3
+pandas==2.3.3
+
+# Machine Learning & Deep Learning
+torch==2.9.1
+scikit-learn==1.6.1
+
+# Visualization
+matplotlib==3.10.3
+seaborn==0.13.2
+
+# Model Persistence
+joblib==1.5.1
+
+# Explainability (for Module 5)
+# Note: Requires NumPy < 2.3 due to numba dependency
+shap>=0.42.0
+
+# Optional: Development Tools (uncomment if needed)
+# jupyter>=1.0.0
+# ipython>=8.0.0

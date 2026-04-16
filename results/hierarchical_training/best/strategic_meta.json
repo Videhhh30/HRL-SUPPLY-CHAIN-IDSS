@@ -1,0 +1,7 @@
+{
+  "epsilon": 0.25,
+  "steps_done": 13126,
+  "current_mode": 0,
+  "state_dim": 7,
+  "action_dim": 3
+}

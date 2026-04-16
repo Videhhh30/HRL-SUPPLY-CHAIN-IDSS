@@ -1,0 +1,118 @@
+
+======================================================================
+  HRL SUPPLY CHAIN IDSS -- MULTI-RUN TRAINING + ACCURACY MATRIX
+======================================================================
+  Runs: 2   Episodes/run: 150   Eval: 10 ep
+  Data: processed_data_m5.csv (1,941 rows | Walmart M5)
+  Net : Strategic[7->3 modes] + Tactical[14->8 actions] LSTM-64
+  Each run = fresh subprocess (memory-safe)
+  Device: CUDA - NVIDIA GeForce RTX 3050 Laptop GPU
+======================================================================
+
+  Launching Run 1/2 ...
+  [RUN 1] Training 150 episodes (resume=False)
+    Ep  20/150 | r= -2915.10 | mean20= -7149.26 | SL=100.00% | C=37% B=37% A=27% | et=0.050 es=0.250
+    Ep  40/150 | r=-12009.80 | mean20= -6653.35 | SL=100.00% | C=39% B=32% A=29% | et=0.050 es=0.250
+    Ep  60/150 | r=-18479.59 | mean20= -6216.71 | SL=100.00% | C=40% B=30% A=30% | et=0.050 es=0.250
+    Ep  80/150 | r=  -374.68 | mean20= -6194.17 | SL=100.00% | C=40% B=31% A=29% | et=0.050 es=0.250
+    Ep 100/150 | r= -2710.18 | mean20= -2257.69 | SL=95.65% | C=41% B=34% A=25% | et=0.050 es=0.250
+    Ep 120/150 | r=   219.31 | mean20= -4407.40 | SL=100.00% | C=43% B=32% A=25% | et=0.050 es=0.250
+    Ep 140/150 | r= -4997.50 | mean20= -2593.23 | SL=99.58% | C=44% B=33% A=23% | et=0.050 es=0.250
+  [RUN 1] Evaluating 10 episodes ...
+  Metrics -> results/hierarchical_training\run_0_metrics.json
+  --------------------------------------------
+  ## [HIERARCHICAL CHECK]
+  --------------------------------------------
+  CON   93.9%  avg_order=57u
+  BAL    5.9%  avg_order=86u
+  AGG    0.2%  avg_order=50u
+  Mode switches: 2423 / 7071 decisions (34.3%)
+  --------------------------------------------
+  Forced-mode probe (tactical fixed, mode locked):
+  CON  avg_order=  81.9u  SL=86.8%  profit=655,951
+  BAL  avg_order=  78.2u  SL=97.6%  profit=534,345
+  AGG  avg_order= 232.3u  SL=98.8%  profit=-5,985,977
+  Eval diversity: 6.1% [COLLAPSED]
+  --------------------------------------------
+  ** New best: 55.73 (C) **
+
+  +----------------------------+-------------------+----------------------+
+  | RUN 1  ACCURACY MATRIX      | VALUE              | STATUS                |
+  +----------------------------+-------------------+----------------------+
+  | Service Level             | 63.74%           | FAIL (<75%)         |
+  | Mean Episode Reward       | 63.18            | POSITIVE            |
+  | Max Episode Reward        | 188.18           | Peak performance    |
+  | Min Episode Reward        | -118.52          | Worst case          |
+  | Reward Std Dev            | 96.31            | Stability           |
+  | Mean Raw Profit           | 256,782.5        | PROFITABLE          |
+  | Avg Stockout / Ep         | 43,930.5 units   | HIGH                |
+  | Mode: Conservative        | 95.0%            | low-cost focus      |
+  | Mode: Balanced            | 5.0%             | default             |
+  | Mode: Aggressive          | 0.0%             | service priority    |
+  | Mode Diversity            | 5.0%             | LOW                 |
+  | Mode Changes              | 2332             | Hierarchical        |
+  +----------------------------+-------------------+----------------------+
+  | ACCURACY SCORE            | 55.73 / 100      | Grade: C            |
+  | Training Time             | 3158.0s          | Run 1 done          |
+  +----------------------------+-------------------+----------------------+
+
+  Launching Run 2/2 ...
+  [RUN 2] Training 150 episodes (resume=True)
+    Warm start from best checkpoint
+    Ep  20/150 | r=    14.01 | mean20=  -929.26 | SL=96.65% | C=71% B=17% A=12% | et=0.050 es=0.250
+    Ep  40/150 | r= -1186.49 | mean20=  -304.78 | SL=99.99% | C=78% B=12% A=10% | et=0.050 es=0.250
+    Ep  60/150 | r= -1016.08 | mean20=  -200.24 | SL=100.00% | C=80% B=11% A=9% | et=0.050 es=0.250
+    Ep  80/150 | r=   784.70 | mean20=  -538.17 | SL=99.57% | C=81% B=10% A=9% | et=0.050 es=0.250
+    Ep 100/150 | r=   710.29 | mean20=   654.08 | SL=99.78% | C=81% B=10% A=9% | et=0.050 es=0.250
+    Ep 120/150 | r=   812.69 | mean20=   743.24 | SL=98.59% | C=82% B=10% A=9% | et=0.050 es=0.250
+    Ep 140/150 | r=  1532.12 | mean20=  1103.73 | SL=99.50% | C=82% B=9% A=9% | et=0.050 es=0.250
+  [RUN 2] Evaluating 10 episodes ...
+  Metrics -> results/hierarchical_training\run_1_metrics.json
+  --------------------------------------------
+  ## [HIERARCHICAL CHECK]
+  --------------------------------------------
+  CON   99.8%  avg_order=88u
+  BAL    0.2%  avg_order=35u
+  AGG    0.0%  avg_order=0u
+  Mode switches: 1981 / 7071 decisions (28.0%)
+  --------------------------------------------
+  Forced-mode probe (tactical fixed, mode locked):
+  CON  avg_order=  94.5u  SL=100.0%  profit=1,169,632
+  BAL  avg_order=  77.7u  SL=97.0%  profit=1,670,629
+  AGG  avg_order= 120.4u  SL=100.0%  profit=-35,620
+  Eval diversity: 0.2% [COLLAPSED]
+  --------------------------------------------
+  ** New best: 100.00 (A+) **
+
+  +----------------------------+-------------------+----------------------+
+  | RUN 2  ACCURACY MATRIX      | VALUE              | STATUS                |
+  +----------------------------+-------------------+----------------------+
+  | Service Level             | 99.20%           | PASS (>75%)         |
+  | Mean Episode Reward       | 1,307.44         | POSITIVE            |
+  | Max Episode Reward        | 1,682.97         | Peak performance    |
+  | Min Episode Reward        | 790.55           | Worst case          |
+  | Reward Std Dev            | 230.84           | Stability           |
+  | Mean Raw Profit           | 1,307,441.9      | PROFITABLE          |
+  | Avg Stockout / Ep         | 1,087.6 units    | MED                 |
+  | Mode: Conservative        | 99.0%            | low-cost focus      |
+  | Mode: Balanced            | 0.5%             | default             |
+  | Mode: Aggressive          | 0.5%             | service priority    |
+  | Mode Diversity            | 1.0%             | LOW                 |
+  | Mode Changes              | 4216             | Hierarchical        |
+  +----------------------------+-------------------+----------------------+
+  | ACCURACY SCORE            | 100.00 / 100     | Grade: A+           |
+  | Training Time             | 3347.6s          | Run 2 done          |
+  +----------------------------+-------------------+----------------------+
+
+======================================================================
+  FINAL COMPARISON -- ALL RUNS
+======================================================================
+  Run        Mean Rew     Max Rew      SL%      Acc%   Grade
+  ------------------------------------------------------------
+  Run 1         63.18      188.18   63.74%    55.73%       C
+  Run 2       1307.44     1682.97   99.20%   100.00%      A+ <-- BEST
+
+  Best: Run 2 | Accuracy: 100.00/100 | Grade: A+
+  Saved: results/hierarchical_training/best
+======================================================================
+
